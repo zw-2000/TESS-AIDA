@@ -10,13 +10,14 @@ class Embeddings(Protocol):
 
 
 class OllamaEmbeddings:
-    def __init__(self, model: str, host: str | None = None, batch_size: int = 64, client: Any = None) -> None:
+    def __init__(self, model: str, host: str | None = None, batch_size: int = 64, client: Any = None,
+                 timeout: float | None = None) -> None:
         self.model = model
         self.batch_size = batch_size
         if client is None:
             import ollama
 
-            client = ollama.Client(host=host) if host else ollama.Client()
+            client = ollama.Client(host=host, timeout=timeout)  # the library default is no timeout at all
         self.client = client
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:

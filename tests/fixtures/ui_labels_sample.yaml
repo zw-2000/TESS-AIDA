@@ -1,0 +1,39 @@
+# Made-up label file for tests ("Example Console", not iSEM.AI).
+version: 1
+labels:
+  - marker: nav.admin_settings
+    kind: menu
+    labels: ["Admin Settings", "Administration"]
+    route: /admin
+    screen: admin-home
+    permission: ADMIN_VIEW
+  - marker: admin.alerts
+    kind: menu
+    labels: ["Alerts"]
+    route: /admin/alerts
+    screen: alerts
+  - marker: admin.alerts.tab.limits
+    kind: tab
+    labels: ["Limits tab", "Limits"]
+    screen: alerts
+  - marker: admin.alerts.alert_level
+    kind: field
+    labels: ["Alert level"]
+    screen: alerts
+  - marker: admin.alerts.save
+    kind: button
+    labels: ["Save"]
+    screen: alerts
+  - marker: admin.users
+    kind: menu
+    labels: ["Users"]
+    route: /admin/users
+    screen: users
+  - marker: admin.users.add
+    kind: button
+    labels: ["Add user"]
+    screen: users
+  - marker: admin.users.save
+    kind: button
+    labels: ["Save"]
+    screen: users

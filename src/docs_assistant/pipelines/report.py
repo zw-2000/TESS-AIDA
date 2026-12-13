@@ -70,7 +70,11 @@ def run_report(question: str | None, deps: ReportDeps, now: dt.datetime | None =
         if req.format == "excel":  # "Excel or PDF?" true branch
             return encode_report_file(req, rows_to_xlsx(result.columns, result.rows), XLSX_MIME)
         stats = compute_report_stats(req.as_dict(), result.rows, result.columns, max_rows=deps.max_rows)
-        explanation = complete(deps.explanation_model, explanation_prompt(stats))
+        try:
+            explanation = complete(deps.explanation_model, explanation_prompt(stats))
+        except Exception:  # the data and stats are complete: ship the report without the prose
+            log.exception("Explanation failed, building the report without it")
+            explanation = ""
         html = build_report_html(stats, explanation, now=now)
         return encode_report_file(req, deps.render_pdf(html), PDF_MIME)
     except Exception as exc:

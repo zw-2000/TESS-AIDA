@@ -80,7 +80,7 @@ def test_chat_routes_data_question_through_tables_then_guarded_sql():
                                             "MSSQL_runSelectQuery"}
     tables_result = json.loads(agent.calls[1]["messages"][-1]["content"])
     assert tables_result[0]["pageContent"].startswith("Table: dbo.RF_CASE")
-    assert db.queries == [("SELECT COUNT(*) AS Total FROM dbo.RF_CASE", 100)]
+    assert db.queries == [("SELECT TOP 100 COUNT(*) AS Total FROM dbo.RF_CASE", 100)]
     assert json.loads(agent.calls[2]["messages"][-1]["content"]) == [{"Total": 42}]
 
 
@@ -107,6 +107,15 @@ def test_sql_tool_flags_full_page_as_possibly_cut_off():
     out = json.loads(run_guarded_sql(db, "SELECT n FROM t", 3))
     assert out["truncated"] and len(out["rows"]) == 3
     assert json.loads(run_guarded_sql(db, "SELECT n FROM t", 4)) == db.rows
+
+
+def test_sql_tool_caps_the_query_itself_not_just_the_fetch():
+    from docs_assistant.tools import run_guarded_sql
+
+    db = FakeDb(rows=[{"n": 1}])
+    run_guarded_sql(db, "SELECT n FROM t ORDER BY n", 3)
+    run_guarded_sql(db, "SELECT TOP 50 n FROM t", 3)
+    assert db.queries == [("SELECT TOP 3 n FROM t ORDER BY n", 3), ("SELECT TOP 3 n FROM t", 3)]
 
 
 def test_report_test_query_is_not_flagged_as_capped_but_chat_is():

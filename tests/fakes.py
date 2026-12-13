@@ -13,8 +13,9 @@ class ScriptedModel:
         self.results = [r if isinstance(r, ChatResult) else ChatResult(r) for r in results]
         self.calls: list[dict] = []
 
-    def chat(self, messages, tools=None):
-        self.calls.append({"messages": [dict(m) for m in messages], "tools": [t.name for t in (tools or [])]})
+    def chat(self, messages, tools=None, response_format=None):
+        self.calls.append({"messages": [dict(m) for m in messages], "tools": [t.name for t in (tools or [])],
+                           "response_format": response_format})
         if not self.results:
             raise AssertionError("ScriptedModel ran out of scripted results")
         return self.results.pop(0)
@@ -25,8 +26,9 @@ def call(name: str, **arguments) -> ChatResult:
 
 
 class FakeStore:
-    def __init__(self, docs: list[Document] | None = None):
+    def __init__(self, docs: list[Document] | None = None, distances: list[float] | None = None):
         self.docs = docs or []
+        self.distances = distances or [0.0] * len(self.docs)
         self.queries: list[tuple[str, int]] = []
         self.added: list[Document] = []
 
@@ -34,8 +36,14 @@ class FakeStore:
         self.queries.append((query, k))
         return self.docs[:k]
 
+    def similarity_search_with_scores(self, query, k=4):
+        self.queries.append((query, k))
+        return list(zip(self.docs, self.distances))[:k]
+
     def add_documents(self, docs, batch_size=5000, key="source"):
-        self.added.extend(docs)
+        # Like ChromaStore: documents with the same `key` value replace the earlier ones.
+        names = {d.metadata.get(key) for d in docs} - {None}
+        self.added = [d for d in self.added if d.metadata.get(key) not in names] + list(docs)
         return len(docs)
 
 

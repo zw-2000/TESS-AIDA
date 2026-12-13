@@ -65,6 +65,7 @@ class Settings:
 
     # providers
     ollama_host: str | None = None
+    ollama_timeout: float = 300.0  # seconds per Ollama call, so a stalled server cannot hold request threads forever
     anthropic_api_key: str | None = None
     anthropic_max_tokens: int = 4096
 
@@ -75,10 +76,20 @@ class Settings:
     chroma_auth_token: str | None = None
     doc_collection: str | None = None
     schema_collection: str | None = None
+    walkthrough_collection: str | None = None
 
     # embeddings
     doc_embed_model: str | None = None
     schema_embed_model: str | None = None
+    walkthrough_embed_model: str | None = None
+
+    # settings walkthroughs (new, not part of the n8n port)
+    ui_labels_path: str = "walkthroughs/ui_labels.yaml"
+    walkthrough_dir: str = "walkthroughs"
+    # Chroma L2 distance, lower is closer. Placeholder values, tuned with the evaluation file.
+    settings_max_distance: float = 0.5
+    settings_ambiguity_margin: float = 0.05
+    settings_user_secret: str | None = None  # unset: no user signature, no permission filter (plan B2)
 
     # chat model roles
     roles: dict[str, ModelRole] = field(default_factory=dict)
@@ -113,7 +124,8 @@ class Settings:
     report_sample_rows: int = 15
     report_table_rows: int = 200
 
-    ROLE_NAMES = ("ASK_AGENT", "ASK_QA", "CHAT_AGENT", "CHAT_QA", "REPORT_AGENT", "EXPLANATION")
+    ROLE_NAMES = ("ASK_AGENT", "ASK_QA", "CHAT_AGENT", "CHAT_QA", "REPORT_AGENT", "EXPLANATION",
+                  "WALKTHROUGH_EXTRACT", "SETTINGS_ROUTER")
 
     def role(self, name: str) -> ModelRole:
         try:
@@ -151,6 +163,7 @@ class Settings:
             ask_webhook_path=_get(env, "ASK_WEBHOOK_PATH", "ask").strip("/"),
             report_webhook_path=_get(env, "REPORT_WEBHOOK_PATH", "isem-report").strip("/"),
             ollama_host=_get(env, "OLLAMA_HOST"),
+            ollama_timeout=float(_get(env, "OLLAMA_TIMEOUT", "300")),
             anthropic_api_key=_get(env, "ANTHROPIC_API_KEY"),
             anthropic_max_tokens=int(_get(env, "ANTHROPIC_MAX_TOKENS", "4096")),
             chroma_host=_get(env, "CHROMA_HOST"),
@@ -161,6 +174,13 @@ class Settings:
             schema_collection=_get(env, "SCHEMA_COLLECTION"),
             doc_embed_model=_get(env, "DOC_EMBED_MODEL"),
             schema_embed_model=_get(env, "SCHEMA_EMBED_MODEL"),
+            walkthrough_collection=_get(env, "WALKTHROUGH_COLLECTION"),
+            walkthrough_embed_model=_get(env, "WALKTHROUGH_EMBED_MODEL"),
+            ui_labels_path=_get(env, "UI_LABELS_PATH", "walkthroughs/ui_labels.yaml"),
+            walkthrough_dir=_get(env, "WALKTHROUGH_DIR", "walkthroughs"),
+            settings_max_distance=float(_get(env, "SETTINGS_MAX_DISTANCE", "0.5")),
+            settings_ambiguity_margin=float(_get(env, "SETTINGS_AMBIGUITY_MARGIN", "0.05")),
+            settings_user_secret=_get(env, "SETTINGS_USER_SECRET"),
             roles=roles,
             mssql_driver=_get(env, "MSSQL_DRIVER"),
             mssql_server=_get(env, "MSSQL_SERVER"),

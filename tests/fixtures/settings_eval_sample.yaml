@@ -1,0 +1,8 @@
+# Example eval-settings file. Each expected value is an approved walkthrough id, clarify or not_settings.
+# The ids match the walkthroughs in tests/test_settings_pipeline.py.
+- question: where do I change the alert level
+  expected: change-the-alert-level
+- question: change the alert setting
+  expected: clarify
+- question: what is the weather
+  expected: not_settings

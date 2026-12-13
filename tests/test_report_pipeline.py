@@ -95,6 +95,19 @@ def test_pdf_renderer_failure_is_reported(fixed_now):
     assert body[0]["errors"] == ["The report file could not be built: see the server log"]
 
 
+def test_explanation_failure_still_gives_the_pdf(fixed_now):
+    class Down:
+        def chat(self, *a, **k):
+            raise ConnectionError("ollama unreachable")
+
+    agent = ScriptedModel(agent_json("pdf", "SELECT CASE_STATUS AS Status FROM dbo.RF_CASE"))
+    seen = []
+    body = run_report("summary of cases", deps(agent, FakeDb(rows=ROWS), explanation=Down(),
+                                               pdf=lambda html: seen.append(html) or b"%PDF"), now=fixed_now)
+    assert body[0]["valid"] is True and body[0]["file"].startswith("data:application/pdf")
+    assert "No explanation was generated." in seen[0]
+
+
 def test_full_page_adds_cap_note(fixed_now):
     db = FakeDb(rows=ROWS)
     d = deps(ScriptedModel(agent_json("excel", "SELECT Status, Total FROM t")), db)

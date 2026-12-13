@@ -182,3 +182,17 @@ Report Webhook ──► Report Agent ──► Validate Report Request ──�
 * **Schema loader metadata.** n8n's loader does not carry the Code node's `metadata` object into
   Chroma. The port stores it (`table`, `table_name`, `documented`), which is harmless and helps
   debugging.
+
+---
+
+## Not in the workflow: settings walkthroughs
+
+This flow is new and has no n8n node behind it. `POST /settings/assist`
+(`pipelines/settings.py`, `pipelines/settings_responses.py`) and the CLI commands
+`build-walkthroughs`, `review-walkthroughs`, `publish-walkthroughs` and `settings` serve
+step-by-step walkthroughs that a person approved, from the Chroma collection
+`WALKTHROUGH_COLLECTION`. `eval-settings` (`walkthroughs/evaluate.py`) scores that route on a
+labelled question file. Its prompts live in `prompts_settings.py`, apart from the verbatim
+workflow prompts in `prompts.py`. Only one existing piece is reused: for "what does this setting
+do" questions, the doc Q&A answer (`tools.answer_from_store` with the `ASK_QA` role). None of the
+five pipelines above changed. See `README.md`, section "Settings walkthroughs".

@@ -104,6 +104,66 @@ Re-uploading a file with the same name replaces its old chunks.
 
 The report response keeps the exact shape the iSEM.ai backend gets from n8n today.
 
+## Settings walkthroughs (phase 1, thresholds not yet tuned)
+
+New, not part of the n8n port: step-by-step walkthroughs for settings screens, built from the
+user guide and approved by a person before use (`src/docs_assistant/walkthroughs/`,
+`pipelines/settings.py`).
+
+```bash
+docs-assistant build-walkthroughs UserGuide.pdf --version 3.2    # writes walkthroughs/drafts/UserGuide-3.2.yaml
+docs-assistant review-walkthroughs                               # change summary of the draft
+docs-assistant review-walkthroughs --approve ID --by "Name"      # or --reject ID, or --approve-unchanged
+docs-assistant publish-walkthroughs                              # embeds approved/ into WALKTHROUGH_COLLECTION
+docs-assistant settings "where do I change the alert level?"
+docs-assistant eval-settings questions.yaml [--sweep]            # accuracy against the plan's targets
+```
+
+`eval-settings FILE` reads a YAML list or JSONL of `{question, expected}`, where `expected` is an
+approved walkthrough id, `clarify` or `not_settings` (example: `tests/fixtures/settings_eval_sample.yaml`).
+It sends each question through the same pipeline as `/settings/assist` (no session history, no
+permission filter) and prints: correct walkthrough or clarify, and wrong walkthrough served without
+asking, both over the settings questions; not_settings questions wrongly handled; each against its
+target (85%, 3%, 5%), then the best distance per outcome class and one line per failure. Use them to
+tune `SETTINGS_MAX_DISTANCE` and `SETTINGS_AMBIGUITY_MARGIN`. `--sweep` rescores a few nearby values
+of each by replaying the recorded distances, with no model calls; rows that would newly need the
+routing model are counted as unknown.
+
+`build-walkthroughs` will not overwrite an existing draft of the same version (it may hold review
+decisions) unless you pass `--force`. When `drafts/` holds more than one file, pass
+`review-walkthroughs --draft FILE`.
+
+`POST /settings/assist` (send `X-API-Key` as for the other routes) takes
+`{"question": "...", "sessionId": "...", "user": {...}}`, or `{"choose": "<walkthroughId>", "sessionId": "..."}`
+for a clarify button. It answers with one of:
+
+* `{"handled": false}`: not a settings question. Send the message to the usual chat route.
+* `{"handled": true, "kind": "walkthrough", "output": "<numbered steps>", "walkthrough": {...}}`.
+* `{"handled": true, "kind": "clarify", "output": "<question and numbered options>", "question": "...", "options": [{"walkthroughId", "label"}]}`.
+  The next message may answer by number, label or id. `choose` accepts only an id from the last options offered to that session.
+
+Replies are built from the approved files in `WALKTHROUGH_DIR/approved/`, never from model text.
+Questions the distance rules reject return without any model call. Each request logs one line
+with the question's SHA-256, not its text.
+
+With `SETTINGS_USER_SECRET` set, `user` must carry `sig`, the lowercase hex HMAC-SHA256 of the
+other `user` fields as canonical JSON: keys sorted, no spaces, non-ASCII written as `\uXXXX`
+(Python `json.dumps(fields, sort_keys=True, separators=(",", ":"))`). `exp` is an integer Unix
+time. A bad signature or a past `exp` gets HTTP 401. Walkthroughs whose `permission` is not in
+`user.roles` are hidden. Without the secret, `user` is ignored and every walkthrough is visible.
+
+Settings, in `config/.env`:
+
+| Setting | Meaning |
+|---------|---------|
+| `WALKTHROUGH_EXTRACT_*` | Model role that turns guide passages into steps (keep temperature 0) |
+| `SETTINGS_ROUTER_*` | Model role that picks a walkthrough for a question |
+| `WALKTHROUGH_COLLECTION`, `WALKTHROUGH_EMBED_MODEL` | Chroma collection of approved walkthroughs and its embedding model |
+| `UI_LABELS_PATH` | Label-to-marker file (default `walkthroughs/ui_labels.yaml`) |
+| `WALKTHROUGH_DIR` | Folder holding `drafts/` and `approved/` (default `walkthroughs`) |
+| `SETTINGS_MAX_DISTANCE`, `SETTINGS_AMBIGUITY_MARGIN` | Chroma L2 distance limits (lower is closer), placeholders until tuned on the evaluation file |
+| `SETTINGS_USER_SECRET` | Shared secret for the signed `user` context; empty turns permission filtering off |
+
 ## Tests
 
 ```bash

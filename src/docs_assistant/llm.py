@@ -8,6 +8,7 @@ Messages use one neutral shape so the agent loop does not care about the provide
 """
 from __future__ import annotations
 
+import json
 import uuid
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -36,13 +37,15 @@ class ChatResult:
 
 
 class ChatModel(Protocol):
-    def chat(self, messages: list[dict], tools: list[ToolSpec] | None = None) -> ChatResult: ...
+    # response_format: a JSON schema; the reply's content is then JSON text matching it.
+    def chat(self, messages: list[dict], tools: list[ToolSpec] | None = None,
+             response_format: dict | None = None) -> ChatResult: ...
 
 
 # ---------------------------------------------------------------------------
 class OllamaChat:
     def __init__(self, model: str, host: str | None = None, temperature: float | None = None,
-                 num_ctx: int | None = None, client: Any = None) -> None:
+                 num_ctx: int | None = None, client: Any = None, timeout: float | None = None) -> None:
         self.model = model
         self.options: dict[str, Any] = {}
         if temperature is not None:
@@ -52,7 +55,7 @@ class OllamaChat:
         if client is None:
             import ollama
 
-            client = ollama.Client(host=host) if host else ollama.Client()
+            client = ollama.Client(host=host, timeout=timeout)  # the library default is no timeout at all
         self.client = client
 
     @staticmethod
@@ -72,8 +75,11 @@ class OllamaChat:
                 out.append({"role": m["role"], "content": m["content"]})
         return out
 
-    def chat(self, messages: list[dict], tools: list[ToolSpec] | None = None) -> ChatResult:
+    def chat(self, messages: list[dict], tools: list[ToolSpec] | None = None,
+             response_format: dict | None = None) -> ChatResult:
         kwargs: dict[str, Any] = {"model": self.model, "messages": self._to_ollama(messages)}
+        if response_format:
+            kwargs["format"] = response_format
         if tools:
             kwargs["tools"] = [
                 {"type": "function", "function": {"name": t.name, "description": t.description,
@@ -96,6 +102,9 @@ class OllamaChat:
 
 
 # ---------------------------------------------------------------------------
+_REPLY_TOOL = "reply"
+
+
 class AnthropicChat:
     def __init__(self, model: str, api_key: str | None = None, max_tokens: int = 4096,
                  temperature: float | None = None, client: Any = None) -> None:
@@ -137,13 +146,17 @@ class AnthropicChat:
                 push("user", [{"type": "tool_result", "tool_use_id": m["tool_call_id"], "content": m["content"]}])
         return "\n\n".join(system_parts), out
 
-    def chat(self, messages: list[dict], tools: list[ToolSpec] | None = None) -> ChatResult:
+    def chat(self, messages: list[dict], tools: list[ToolSpec] | None = None,
+             response_format: dict | None = None) -> ChatResult:
         system, msgs = self._to_anthropic(messages)
         kwargs: dict[str, Any] = {"model": self.model, "max_tokens": self.max_tokens, "messages": msgs}
         if system:
             kwargs["system"] = system
         if self.temperature is not None:
             kwargs["temperature"] = self.temperature
+        if response_format:  # structured output = one tool the model is forced to call
+            tools = [ToolSpec(_REPLY_TOOL, "Give your reply.", response_format)]
+            kwargs["tool_choice"] = {"type": "tool", "name": _REPLY_TOOL}
         if tools:
             kwargs["tools"] = [{"name": t.name, "description": t.description, "input_schema": t.parameters}
                                for t in tools]
@@ -153,6 +166,8 @@ class AnthropicChat:
             btype = getattr(block, "type", None)
             if btype == "text":
                 text.append(block.text)
+            elif btype == "tool_use" and response_format:
+                return ChatResult(content=json.dumps(block.input))  # the forced tool's input is the whole reply
             elif btype == "tool_use":
                 calls.append(ToolCall(name=block.name, arguments=dict(block.input or {}), id=block.id))
         return ChatResult(content="".join(text), tool_calls=calls)
@@ -162,7 +177,7 @@ class AnthropicChat:
 def make_chat_model(role: ModelRole, settings: Settings) -> ChatModel:
     if role.provider == "ollama":
         return OllamaChat(role.model, host=settings.ollama_host, temperature=role.temperature,
-                          num_ctx=role.num_ctx)
+                          num_ctx=role.num_ctx, timeout=settings.ollama_timeout)
     if role.provider == "anthropic":
         return AnthropicChat(role.model, api_key=settings.anthropic_api_key,
                              max_tokens=settings.anthropic_max_tokens, temperature=role.temperature)

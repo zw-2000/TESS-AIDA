@@ -28,6 +28,23 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("report", help="Report Generation Pipeline")
     r.add_argument("question")
     r.add_argument("--out", type=Path, default=Path("reports_out"))
+    b = sub.add_parser("build-walkthroughs", help="Draft settings walkthroughs from a user guide PDF")
+    b.add_argument("pdf", type=Path)
+    b.add_argument("--version", required=True, help="guide version, e.g. 3.2")
+    b.add_argument("--force", action="store_true", help="overwrite an existing draft of this version")
+    rv = sub.add_parser("review-walkthroughs", help="Change summary of a draft; approve or reject entries")
+    rv.add_argument("--draft", type=Path, help="draft file (default: the only one in WALKTHROUGH_DIR/drafts)")
+    rv.add_argument("--approve", metavar="ID")
+    rv.add_argument("--reject", metavar="ID")
+    rv.add_argument("--approve-unchanged", action="store_true", help="approve every unchanged entry")
+    rv.add_argument("--by", metavar="NAME", help="reviewer's name, needed to approve or reject")
+    sub.add_parser("publish-walkthroughs", help="Embed approved walkthroughs into WALKTHROUGH_COLLECTION")
+    st = sub.add_parser("settings", help="Settings walkthrough for a question (the /settings/assist route)")
+    st.add_argument("question")
+    st.add_argument("--session", default="cli")
+    ev = sub.add_parser("eval-settings", help="Score the settings route on a labelled question file")
+    ev.add_argument("file", type=Path, help="YAML list or JSONL of {question, expected}")
+    ev.add_argument("--sweep", action="store_true", help="also rescore nearby distance limits, with no model calls")
     args = p.parse_args(argv)
 
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -83,7 +100,63 @@ def main(argv: list[str] | None = None) -> int:
             path = args.out / (body["fileBase"] + ext)
             path.write_bytes(base64.b64decode(b64))
             print(f"Saved {path}")
+    elif args.cmd == "build-walkthroughs":
+        from .walkthroughs.extract import build_walkthroughs
+        from .walkthroughs.models import draft_path
+
+        out = draft_path(settings.walkthrough_dir, {"file": args.pdf.name, "version": args.version})
+        if out.exists() and not args.force:  # it may hold review decisions
+            return _fail(f"{out} already exists; pass --force to rebuild it")
+        print("Wrote", build_walkthroughs(args.pdf.read_bytes(), args.pdf.name, args.version, ct.ui_labels,
+                                          ct.model("WALKTHROUGH_EXTRACT"), settings.role("WALKTHROUGH_EXTRACT").model,
+                                          settings.walkthrough_dir))
+    elif args.cmd == "review-walkthroughs":
+        from .walkthroughs.review import approve, reject, summarize
+
+        root = settings.walkthrough_dir
+        drafts = [args.draft] if args.draft else sorted((Path(root) / "drafts").glob("*.yaml"))
+        if len(drafts) != 1:
+            return _fail(f"{len(drafts)} drafts in {root}/drafts; pick one with --draft")
+        ids = [args.approve] if args.approve else []
+        if args.approve_unchanged:
+            ids += summarize(root, drafts[0])["unchanged"]
+        try:
+            for wid in ids:
+                approve(root, drafts[0], wid, args.by, ct.ui_labels)
+            if args.reject:
+                reject(drafts[0], args.reject, args.by)
+        except ValueError as exc:
+            return _fail(str(exc))
+        print(json.dumps(summarize(root, drafts[0]), indent=2))
+    elif args.cmd == "publish-walkthroughs":
+        from .walkthroughs.publish import publish
+
+        try:
+            print(f"Published {publish(settings.walkthrough_dir, ct.ui_labels, ct.walkthrough_store)} walkthroughs")
+        except ValueError as exc:
+            return _fail(str(exc))
+    elif args.cmd == "settings":
+        from .pipelines.settings import assist
+
+        out = assist(ct.settings_deps(), args.question, args.session)
+        print(out["output"] if out["handled"] else "Not a settings question: the chat route would answer it.")
+    elif args.cmd == "eval-settings":
+        from .walkthroughs.evaluate import load_cases, report, run, sweep
+        from .walkthroughs.models import load_approved
+
+        deps = ct.settings_deps()
+        try:
+            cases = load_cases(args.file, load_approved(deps.root))
+        except (OSError, ValueError) as exc:
+            return _fail(str(exc))
+        results = run(deps, cases)
+        print(report(deps, results, sweep(deps, results) if args.sweep else None))
     return 0
+
+
+def _fail(message: str) -> int:
+    print(message, file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":

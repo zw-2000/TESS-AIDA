@@ -99,3 +99,24 @@ def test_report_returns_429_when_all_slots_busy(monkeypatch):
     monkeypatch.setattr("docs_assistant.server.MAX_CONCURRENT_REPORTS", 0)
     r = make_client({}).post("/webhook/isem-report", json={"question": "x"})
     assert r.status_code == 429
+
+
+def test_oversized_json_body_is_413(monkeypatch):
+    monkeypatch.setattr("docs_assistant.server.MAX_JSON_BYTES", 100)
+    client = make_client({"ASK_AGENT": ScriptedModel("ok"), "ASK_QA": ScriptedModel()})
+    assert client.post("/webhook/ask", json={"question": "x" * 200}).status_code == 413
+    assert client.post("/webhook/ask", json={"question": "hi"}).status_code == 200
+
+
+def test_oversized_upload_request_is_413(monkeypatch):
+    monkeypatch.setattr("docs_assistant.server.MAX_UPLOAD_REQUEST_BYTES", 100)
+    r = make_client({}).post("/form/user-guide", files=[("files", ("a.pdf", io.BytesIO(b"x" * 200), "application/pdf"))])
+    assert r.status_code == 413
+
+
+def test_missing_user_secret_is_warned_about(caplog):
+    with caplog.at_level("WARNING"):
+        make_client({}, settings_user_secret="s")
+        assert "SETTINGS_USER_SECRET" not in caplog.text
+        make_client({})
+    assert "SETTINGS_USER_SECRET" in caplog.text

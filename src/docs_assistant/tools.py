@@ -9,7 +9,7 @@ from .db import Database
 from .jsonutil import to_jsonable
 from .llm import ChatModel
 from .prompts import QA_SYSTEM
-from .sql_guard import SqlGuardError, guard_select
+from .sql_guard import SqlGuardError, apply_row_cap, guard_select
 from .vectorstore import ChromaStore
 
 log = logging.getLogger(__name__)
@@ -49,7 +49,7 @@ def retrieve_tool(store: ChromaStore, description: str, top_k: int = 4, name: st
 def run_guarded_sql(db: Database, sql: str, max_rows: int, flag_cap: bool = True) -> str:
     """Guard, run, and return rows as JSON (or the error text, so the agent can fix its SQL)."""
     try:
-        clean = guard_select(sql)
+        clean = apply_row_cap(guard_select(sql), max_rows)  # so the server stops early, not only the fetch
     except SqlGuardError as exc:
         return "Error: query rejected: " + "; ".join(exc.errors)
     try:
