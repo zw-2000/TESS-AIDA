@@ -25,6 +25,13 @@ def _xl_value(v: Any) -> Any:
     return v
 
 
+def _append(ws, values: list) -> None:
+    ws.append(values)
+    for c in ws[ws.max_row]:  # text starting with '=' must stay text, never a live formula
+        if c.data_type == "f":
+            c.data_type = "s"
+
+
 def rows_to_xlsx(columns: list[str], rows: list[dict], sheet_name: str = "Report") -> bytes:
     from openpyxl import Workbook
 
@@ -34,9 +41,9 @@ def rows_to_xlsx(columns: list[str], rows: list[dict], sheet_name: str = "Report
     if not columns and rows:
         columns = list(rows[0].keys())
     if columns:
-        ws.append(list(columns))
+        _append(ws, list(columns))
     for r in rows:
-        ws.append([_xl_value(r.get(c)) for c in columns])
+        _append(ws, [_xl_value(r.get(c)) for c in columns])
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()

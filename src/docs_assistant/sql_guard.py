@@ -149,22 +149,27 @@ def guard_select(sql: str) -> str:
     return clean_sql(sql)
 
 
-_TOP_RE = re.compile(r"^SELECT\s+(DISTINCT\s+)?TOP\s*\(?\s*(\d+)\s*\)?(\s+PERCENT)?", re.IGNORECASE)
+_TOP_RE = re.compile(r"^SELECT\s+(DISTINCT\s+)?TOP\s*(?:\(\s*(\d+)\s*\)|(\d+)\s*)(\s*PERCENT\b)?(?![.+\-*/(])", re.IGNORECASE)
+_ANY_TOP_RE = re.compile(r"^SELECT\s+(DISTINCT\s+|ALL\s+)?TOP\b", re.IGNORECASE)
 _SELECT_RE = re.compile(r"^SELECT\s+(DISTINCT\s+)?", re.IGNORECASE)
 
 
 def apply_row_cap(sql: str, max_rows: int) -> str:
     """Same rule as the n8n node: keep a smaller TOP n, otherwise put TOP <max_rows>.
 
-    As in n8n, ``TOP n PERCENT`` and WITH queries pass through unchanged here; the fetch step
+    As in n8n, ``TOP n PERCENT``, non-literal TOP and WITH queries pass through unchanged; the fetch step
     (``Database.query(max_rows=...)``) caps those, which the n8n workflow did not.
     """
     if not sql or not re.match(r"^SELECT\b", sql, re.IGNORECASE):
         return sql
     m = _TOP_RE.match(sql)
+    if m and m.group(4):  # TOP n PERCENT: leave alone, the fetch cap applies
+        return sql
+    if not m and _ANY_TOP_RE.match(sql):  # TOP (expr) / TOP @n: don't add a second TOP
+        return sql
     if m:
         d = m.group(1) or ""
-        return f"SELECT {d}TOP {min(int(m.group(2)), max_rows)} " + sql[m.end():]
+        return f"SELECT {d}TOP {min(int(m.group(2) or m.group(3)), max_rows)} " + sql[m.end():]
     m = _SELECT_RE.match(sql)
     d = m.group(1) or ""
     return f"SELECT {d}TOP {max_rows} " + sql[m.end():]

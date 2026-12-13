@@ -1,6 +1,6 @@
-# iSEM.ai docs assistant (Python port of the n8n workflow)
+# iSEM.ai docs assistant
 
-A plain-Python rebuild of the n8n workflow **"UserGuide, FSD, and ReportGeneration"**: the
+A plain-Python build of the **"UserGuide, FSD, and ReportGeneration"**: the
 iSEM.ai assistant that answers questions from the user guide and functional spec documents,
 answers data questions with text-to-SQL over MS SQL Server, and generates PDF or Excel reports.
 
@@ -96,71 +96,13 @@ HTTP routes (send `X-API-Key` if `API_KEY` is set):
 | `GET/POST /form/user-guide` | multipart field `files` (PDFs) | per-file chunk counts |
 | `POST /webhook/{REPORT_WEBHOOK_PATH}` | `{"question": "..."}` | `[{"valid", "errors", "question", "sql", "format", "title", "fileBase", "notes", "agentRaw", "file"?}]` |
 
+With `API_KEY` set, a browser cannot use the upload form (it cannot send the header): upload with
+`curl -H "X-API-Key: ..." -F files=@guide.pdf http://host:8080/form/user-guide` or `docs-assistant ingest-docs`.
+Uploads are limited to 50 MB per file, at most 4 reports run at once (more get HTTP 429), and the
+chat memory keeps the 1,000 most recent sessions (it is per process, so run one worker).
+Re-uploading a file with the same name replaces its old chunks.
+
 The report response keeps the exact shape the iSEM.ai backend gets from n8n today.
-
-## n8n node → Python
-
-| n8n node(s) | Python |
-|-------------|--------|
-| On form submission, Split Files | `server.py` `/form/user-guide`, `ingest/documents.py::UploadedFile` |
-| Extract from File | `ingest/documents.py::extract_pdf_text` (pypdf) |
-| Default Document Loader, Recursive Character Text Splitter (1000/200) | `splitter.py`, `ingest/documents.py::ingest_pdf` |
-| Embeddings Document / Embeddings Ollama / …all-minilm:l6-v2 | `embeddings.py::OllamaEmbeddings` (`DOC_EMBED_MODEL`) |
-| Chroma Vector Store: Document Insert / Chroma Vector Store / getDocument | `vectorstore.py::ChromaStore` (`DOC_COLLECTION`) |
-| Webhook | `server.py` `/webhook/{ASK_WEBHOOK_PATH}` |
-| AI Agent, Anthropic Chat Model, Cache | `pipelines/chat.py::ask_webhook` (role `ASK_AGENT`), `memory.py` |
-| Vector DB Crawler, Anthropic Chat Model1 | `tools.py::doc_qa_tool` (role `ASK_QA`) |
-| When clicking 'Execute workflow' | `cli.py ingest-schema` |
-| Microsoft SQL:getSchema | `ingest/schema.py::SCHEMA_QUERY` |
-| Code in JavaScript | `ingest/schema.py::KNOWLEDGE`, `build_table_docs` |
-| Default Schema Loader, Recursive Character Text Splitter1 (5000/500), Embeddings Schema, Chroma Vector Store: Schema Insert | `ingest/schema.py::ingest_schema` |
-| When chat message received | `server.py` `/chat` |
-| AI Agent1, Ollama Chat Model: ministral-3:128000context-length, Simple Memory1 | `pipelines/chat.py::chat_message` (role `CHAT_AGENT`) |
-| Answer questions with a vector store1, Ollama Chat Model: ministral-3 | `tools.py::doc_qa_tool` (role `CHAT_QA`) |
-| Chroma Vector Store: findRelevantTables, Embeddings Ollama: nomic-embed-text | `tools.py::retrieve_tool` (top 4) |
-| MSSQL: runSelectQuery | `tools.py::sql_tool` + `sql_guard.guard_select` |
-| Report Webhook | `server.py` `/webhook/{REPORT_WEBHOOK_PATH}` |
-| Report Agent, Ollama: Report Agent | `pipelines/report.py::generate_report_sql` (role `REPORT_AGENT`) |
-| Report findRelevantTables, Report Embeddings | `tools.py::retrieve_tool` (top 8) |
-| testReportQuery | `tools.py::sql_tool` (5 rows) |
-| Validate Report Request, Is Valid? | `sql_guard.py::validate_report_request` |
-| Run Report Query | `db.py::MsSqlDatabase.query` |
-| Excel or PDF?, Convert to Excel | `pipelines/report.py::run_report`, `report/excel.py` |
-| Compute Report Stats | `report/stats.py` |
-| Write Explanation, Ollama: Explanation | `prompts.py::explanation_prompt` (role `EXPLANATION`) |
-| Build Report HTML | `report/html.py` |
-| Gotenberg: HTML to PDF | `report/pdf.py` |
-| Encode Report File, Respond Report, Respond Invalid Request, Respond Query Error | `pipelines/responses.py` |
-
-## Where the port differs from n8n
-
-Kept the same: every prompt and tool description, chunk sizes, topK values, model options,
-the validation rules and messages, the stats, the HTML report and the response shapes.
-The JS code nodes and LangChain JS's splitter were run on test inputs and the Python output
-is checked against theirs (`tests/fixtures`).
-
-Changed on purpose (safer, or n8n behaviour that has no direct equivalent):
-
-1. **SQL guard is stricter and applies everywhere.** Comments are removed and string
-   literals masked before checking, more keywords are blocked (OPENROWSET, OPENQUERY, BULK,
-   DBCC, WAITFOR, DECLARE, …), and the chat agent's SQL tool and `testReportQuery` are now
-   guarded too (in n8n only the report's final query was checked in code).
-2. **Row caps are enforced when fetching**, not only by rewriting `TOP`. In n8n, `WITH …`
-   queries and `TOP n PERCENT` slipped past the 5,000-row cap; the chat SQL tool now returns at
-   most `CHAT_SQL_MAX_ROWS` (100) rows.
-3. **The LLM's HTML has its attributes removed**, so it cannot add styles or URLs that
-   Gotenberg's browser would load.
-4. **Report file failures return the error JSON** (`"The report file could not be built: …"`)
-   instead of an HTTP 500.
-5. **Tool names follow the prompts** (`Answer_questions_with_a_vector_store`, …). n8n named
-   tools after nodes ("Vector DB Crawler"), which did not match what the prompts asked for.
-6. Optional `API_KEY` header check (the n8n chat trigger was public). Off by default.
-7. Memory is skipped when a request has no session id (n8n would error).
-8. Excel/PDF columns come from the query's column list, so an empty result still has headers.
-
-Not reproducible exactly, see `docs/workflow-map.md`: the QA prompt inside n8n's vector-store
-tool (LangChain's default, reproduced from LangChain's source), small string fields from the
-PDF extraction that n8n's loader also embedded, and n8n's hosted chat page.
 
 ## Tests
 

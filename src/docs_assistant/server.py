@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hmac
 import logging
+import threading
 from typing import Any
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
@@ -24,6 +25,9 @@ from .pipelines.chat import ask_webhook, chat_message
 from .pipelines.report import run_report
 
 log = logging.getLogger(__name__)
+
+MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+MAX_CONCURRENT_REPORTS = 4  # shortcut: fixed limit, make it a setting if reports need more parallelism
 
 FORM_HTML = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>User Guide</title></head>
 <body style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:40px auto">
@@ -38,17 +42,19 @@ def create_app(settings: Settings | None = None, container: Any = None) -> FastA
     container = container or Container(settings)
     app = FastAPI(title="iSEM.ai docs assistant (n8n port)")
     app.state.container = container
+    if not settings.api_key:
+        log.warning("API_KEY is not set: all routes (upload, report, chat) are unauthenticated")
 
     def check_key(request: Request) -> None:
         if settings.api_key:
             given = request.headers.get("x-api-key", "")
-            if not hmac.compare_digest(given, settings.api_key):
+            if not hmac.compare_digest(given.encode(), settings.api_key.encode()):
                 raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
     auth = [Depends(check_key)]
 
     @app.get("/healthz")
-    def healthz() -> dict:
+    async def healthz() -> dict:
         return {"status": "ok"}
 
     async def json_body(request: Request) -> dict:
@@ -85,14 +91,26 @@ def create_app(settings: Settings | None = None, container: Any = None) -> FastA
             sql_max_rows=s.chat_sql_max_rows, max_iterations=s.agent_max_iterations,
         )
 
+    report_slots = threading.BoundedSemaphore(MAX_CONCURRENT_REPORTS)
+
     def report(body: dict = Depends(json_body)) -> JSONResponse:
-        return JSONResponse(run_report(body.get("question"), container.report_deps()), status_code=200)
+        if not report_slots.acquire(blocking=False):  # reports take minutes; don't let them fill the thread pool
+            raise HTTPException(status_code=429, detail="Too many reports running, try again shortly")
+        try:
+            return JSONResponse(run_report(body.get("question"), container.report_deps()), status_code=200)
+        finally:
+            report_slots.release()
 
     def form_page() -> HTMLResponse:
         return HTMLResponse(FORM_HTML)
 
     async def form_submit(files: list[UploadFile] = File(...)) -> dict:
-        uploaded = [UploadedFile(f.filename or "upload.pdf", f.content_type or "", await f.read()) for f in files]
+        uploaded = []
+        for f in files:
+            data = await f.read(MAX_UPLOAD_BYTES + 1)
+            if len(data) > MAX_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail=f"{f.filename}: file is larger than 50 MB")
+            uploaded.append(UploadedFile(f.filename or "upload.pdf", f.content_type or "", data))
         from starlette.concurrency import run_in_threadpool
 
         results = await run_in_threadpool(ingest_files, uploaded, container.doc_store, container.doc_splitter)

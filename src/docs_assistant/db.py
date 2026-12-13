@@ -31,6 +31,16 @@ def build_connection_string(settings: Settings) -> str:
     )
 
 
+def _unique(names: list[str]) -> list[str]:
+    """Rename repeated column names (a.Id, b.Id -> Id, Id_2) so a row dict keeps every column."""
+    seen: dict[str, int] = {}
+    out = []
+    for n in names:
+        seen[n] = seen.get(n, 0) + 1
+        out.append(n if seen[n] == 1 else f"{n}_{seen[n]}")
+    return out
+
+
 class MsSqlDatabase:
     def __init__(self, settings: Settings, connect: Any = None) -> None:
         self.settings = settings
@@ -53,7 +63,7 @@ class MsSqlDatabase:
                 pass
             cur = conn.cursor()
             cur.execute(sql)
-            columns = [c[0] for c in (cur.description or [])]
+            columns = _unique([c[0] for c in (cur.description or [])])
             if not columns:
                 return QueryResult([], [])
             if max_rows is None:

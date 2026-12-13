@@ -62,3 +62,18 @@ def test_respond_error_shape(fixed_now):
     body = respond_error(req, "Invalid column name 'a'.")[0]
     assert body["errors"] == ["The report query failed: Invalid column name 'a'."]
     assert body["valid"] is False and body["agentRaw"] == SORRY
+
+
+def test_excel_text_starting_with_equals_is_not_a_formula():
+    from openpyxl import load_workbook
+
+    data = rows_to_xlsx(["=1+1"], [{"=1+1": "=HYPERLINK(\"http://x\",\"y\")"}])
+    ws = load_workbook(io.BytesIO(data))["Report"]
+    assert [c.data_type for r in ws.iter_rows() for c in r] == ["s", "s"]
+
+
+def test_money_column_named_paid_is_not_id_like():
+    from docs_assistant.report.stats import is_id_like
+
+    assert not is_id_like("AmountPaid") and not is_id_like("AccountBalance")
+    assert is_id_like("CustomerID") and is_id_like("order_no") and is_id_like("RefCode")

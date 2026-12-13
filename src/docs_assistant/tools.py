@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 
 from .agent import Tool, single_input_tool
 from .db import Database
@@ -10,6 +11,8 @@ from .llm import ChatModel
 from .prompts import QA_SYSTEM
 from .sql_guard import SqlGuardError, guard_select
 from .vectorstore import ChromaStore
+
+log = logging.getLogger(__name__)
 
 DOC_QA_TOOL_NAME = "Answer_questions_with_a_vector_store"
 TABLES_TOOL_NAME = "findRelevantTables"
@@ -43,7 +46,7 @@ def retrieve_tool(store: ChromaStore, description: str, top_k: int = 4, name: st
     return single_input_tool(name, description, run)
 
 
-def run_guarded_sql(db: Database, sql: str, max_rows: int) -> str:
+def run_guarded_sql(db: Database, sql: str, max_rows: int, flag_cap: bool = True) -> str:
     """Guard, run, and return rows as JSON (or the error text, so the agent can fix its SQL)."""
     try:
         clean = guard_select(sql)
@@ -52,10 +55,22 @@ def run_guarded_sql(db: Database, sql: str, max_rows: int) -> str:
     try:
         result = db.query(clean, max_rows=max_rows)
     except Exception as exc:
-        return f"Error: {exc}"
-    return json.dumps(to_jsonable(result.rows), ensure_ascii=False)
+        log.warning("SQL tool failed: %s", exc)
+        # Keep the driver's own message (the agent needs it to fix its SQL), drop the "[08001][Microsoft]..." prefix.
+        return "Error: " + str(exc).rsplit("]", 1)[-1].strip()[:300]
+    # The row cap already limits the query to max_rows, so a full page means "maybe cut off".
+    rows = to_jsonable(result.rows)
+    if flag_cap and len(result.rows) >= max_rows:
+        return json.dumps({
+            "rows": rows,
+            "truncated": True,
+            "note": f"The result is capped at {max_rows} rows and may be incomplete. "
+                    "Use COUNT/aggregates or add filters for accurate totals.",
+        }, ensure_ascii=False)
+    return json.dumps(rows, ensure_ascii=False)
 
 
-def sql_tool(db: Database, name: str, description: str, arg_description: str, max_rows: int) -> Tool:
-    return single_input_tool(name, description, lambda sql: run_guarded_sql(db, sql, max_rows),
+def sql_tool(db: Database, name: str, description: str, arg_description: str, max_rows: int,
+             flag_cap: bool = True) -> Tool:
+    return single_input_tool(name, description, lambda sql: run_guarded_sql(db, sql, max_rows, flag_cap),
                              arg="sql_query", arg_description=arg_description)

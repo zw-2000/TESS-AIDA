@@ -41,7 +41,7 @@ def generate_report_sql(question: str, deps: ReportDeps) -> str:
     tools = [
         retrieve_tool(deps.tables_store, REPORT_TABLES_TOOL_DESCRIPTION, top_k=deps.tables_top_k),
         sql_tool(deps.db, REPORT_SQL_TOOL_NAME, REPORT_SQL_TOOL_DESCRIPTION, REPORT_SQL_ARG_DESCRIPTION,
-                 max_rows=deps.test_rows),
+                 max_rows=deps.test_rows, flag_cap=False),
     ]
     try:
         return run_agent(deps.agent_model, REPORT_AGENT_SYSTEM, question, tools,
@@ -62,8 +62,10 @@ def run_report(question: str | None, deps: ReportDeps, now: dt.datetime | None =
         result = deps.db.query(req.sql, max_rows=deps.max_rows)
     except Exception as exc:
         log.warning("Report query failed: %s", exc)
-        return respond_error(req, str(exc))
+        return respond_error(req, "see the server log")
 
+    if len(result.rows) >= deps.max_rows:  # the SQL is capped at max_rows, so a full page may be cut off
+        req.notes = (req.notes + " " if req.notes else "") + f"Capped at {deps.max_rows:,} rows; the data may be incomplete."
     try:
         if req.format == "excel":  # "Excel or PDF?" true branch
             return encode_report_file(req, rows_to_xlsx(result.columns, result.rows), XLSX_MIME)
@@ -73,4 +75,4 @@ def run_report(question: str | None, deps: ReportDeps, now: dt.datetime | None =
         return encode_report_file(req, deps.render_pdf(html), PDF_MIME)
     except Exception as exc:
         log.exception("Report file could not be built")
-        return respond_error(req, str(exc), prefix="The report file could not be built: ")
+        return respond_error(req, "see the server log", prefix="The report file could not be built: ")

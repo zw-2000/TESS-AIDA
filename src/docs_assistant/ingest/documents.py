@@ -67,5 +67,6 @@ def ingest_files(files: list[UploadedFile], store: ChromaStore,
             results.append({"filename": f.filename, "mimetype": f.mimetype, "size": f.size, "chunks": n})
         except Exception as exc:
             log.exception("Ingest failed for %s", f.filename)
-            results.append({"filename": f.filename, "mimetype": f.mimetype, "size": f.size, "error": str(exc)})
+            msg = str(exc) if isinstance(exc, ValueError) else "could not be processed (see the server log)"
+            results.append({"filename": f.filename, "mimetype": f.mimetype, "size": f.size, "error": msg})
     return results

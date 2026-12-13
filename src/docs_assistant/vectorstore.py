@@ -51,15 +51,21 @@ class ChromaStore:
                                                                     embedding_function=None)
         return self._collection
 
-    def add_documents(self, docs: list[Document], batch_size: int = 5000) -> int:
-        """Embed and insert (n8n "insert" mode, clearCollection false)."""
+    def add_documents(self, docs: list[Document], batch_size: int = 5000, key: str = "source") -> int:
+        """Embed and insert. Chunks of the same ``key`` value (file, table) replace the old ones,
+        so re-uploading does not duplicate."""
+        # Embed everything first: if the embedder fails, the old chunks must still be there.
+        vectors = self.embeddings.embed_documents([d.page_content for d in docs])
+        names = sorted({d.metadata[key] for d in docs if d.metadata.get(key)})
+        if names:
+            self.collection.delete(where={key: {"$in": names}})
         added = 0
         for i in range(0, len(docs), batch_size):
             batch = docs[i : i + batch_size]
-            vectors = self.embeddings.embed_documents([d.page_content for d in batch])
-            self.collection.add(
-                ids=[str(uuid.uuid4()) for _ in batch],
-                embeddings=vectors,
+            self.collection.upsert(
+                ids=[f"{d.metadata[key]}:{d.metadata['chunk']}" if d.metadata.get(key) and "chunk" in d.metadata
+                     else str(uuid.uuid4()) for d in batch],
+                embeddings=vectors[i : i + batch_size],
                 documents=[d.page_content for d in batch],
                 metadatas=[_clean_metadata(d.metadata) or {"source": "n8n-docs-assistant"} for d in batch],
             )

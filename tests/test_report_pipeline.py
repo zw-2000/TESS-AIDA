@@ -82,7 +82,7 @@ def test_agent_failure_is_invalid_not_a_crash(fixed_now):
 def test_query_error_branch(fixed_now):
     agent = ScriptedModel(agent_json("pdf", "SELECT NOPE FROM dbo.RF_CASE"))
     body = run_report("cases", deps(agent, FakeDb(error=RuntimeError("Invalid column name 'NOPE'."))), now=fixed_now)
-    assert body[0]["errors"] == ["The report query failed: Invalid column name 'NOPE'."]
+    assert body[0]["errors"] == ["The report query failed: see the server log"]
 
 
 def test_pdf_renderer_failure_is_reported(fixed_now):
@@ -92,4 +92,12 @@ def test_pdf_renderer_failure_is_reported(fixed_now):
     agent = ScriptedModel(agent_json("pdf", "SELECT CASE_STATUS AS Status FROM dbo.RF_CASE"))
     body = run_report("summary of cases", deps(agent, FakeDb(rows=ROWS), pdf=pdf), now=fixed_now)
     assert body[0]["valid"] is False
-    assert body[0]["errors"] == ["The report file could not be built: Gotenberg unreachable"]
+    assert body[0]["errors"] == ["The report file could not be built: see the server log"]
+
+
+def test_full_page_adds_cap_note(fixed_now):
+    db = FakeDb(rows=ROWS)
+    d = deps(ScriptedModel(agent_json("excel", "SELECT Status, Total FROM t")), db)
+    d.max_rows = 2
+    body = run_report("list all", d, now=fixed_now)[0]
+    assert body["valid"] and "Capped at 2 rows" in body["agentRaw"]

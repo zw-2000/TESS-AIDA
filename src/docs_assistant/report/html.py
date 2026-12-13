@@ -85,7 +85,7 @@ def build_report_html(d: dict, explanation_text: str, now: dt.datetime | None = 
         f"Data (first {len(d['tableRows'])} of {locale_num(d['rowCount'])} rows; ask for an Excel export for the full set)"
         if d["rowCount"] > len(d["tableRows"]) else "Data"
     )
-    capped = " (capped at 5,000)" if d["truncated"] else ""
+    capped = f" (capped at {locale_num(d['rowCount'])})" if d["truncated"] else ""
     data_block = (f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
                   if d["rowCount"] else "<p>No matching records were found.</p>")
     return (

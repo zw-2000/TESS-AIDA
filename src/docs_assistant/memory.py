@@ -2,15 +2,16 @@
 from __future__ import annotations
 
 import threading
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 
 
 class WindowMemory:
     """Keeps the last ``k`` user/assistant exchanges per session key."""
 
-    def __init__(self, k: int = 5) -> None:
+    def __init__(self, k: int = 5, max_sessions: int = 1000) -> None:
         self.k = k
-        self._store: dict[str, deque] = defaultdict(lambda: deque(maxlen=self.k))
+        self.max_sessions = max_sessions  # oldest session is dropped beyond this
+        self._store: OrderedDict[str, deque] = OrderedDict()
         self._lock = threading.Lock()
 
     def history(self, session_id: str | None) -> list[dict]:
@@ -28,7 +29,11 @@ class WindowMemory:
         if not session_id:
             return
         with self._lock:
-            self._store[str(session_id)].append((user, assistant))
+            sid = str(session_id)
+            self._store.setdefault(sid, deque(maxlen=self.k)).append((user, assistant))
+            self._store.move_to_end(sid)
+            while len(self._store) > self.max_sessions:
+                self._store.popitem(last=False)
 
     def clear(self, session_id: str | None = None) -> None:
         with self._lock:

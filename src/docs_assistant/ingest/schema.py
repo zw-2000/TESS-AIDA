@@ -143,4 +143,4 @@ def ingest_schema(db: Database, store: ChromaStore, splitter: RecursiveCharacter
     for d in docs:
         for i, c in enumerate(splitter.split_text(d.page_content)):
             chunks.append(Document(c, {**d.metadata, "chunk": i}))
-    return store.add_documents(chunks, batch_size=5000)
+    return store.add_documents(chunks, batch_size=5000, key="table")

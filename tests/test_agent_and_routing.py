@@ -91,3 +91,35 @@ def test_chat_sql_tool_refuses_writes():
                  tables_store=FakeStore(), db=db, memory=WindowMemory())
     assert db.queries == []
     assert agent.calls[1]["messages"][-1]["content"].startswith("Error: query rejected")
+
+
+def test_memory_drops_oldest_session_beyond_limit():
+    mem = WindowMemory(5, max_sessions=2)
+    for s in ("a", "b", "c"):
+        mem.save(s, "q", "a")
+    assert mem.history("a") == [] and mem.history("c") != []
+
+
+def test_sql_tool_flags_full_page_as_possibly_cut_off():
+    from docs_assistant.tools import run_guarded_sql
+
+    db = FakeDb(rows=[{"n": i} for i in range(3)])
+    out = json.loads(run_guarded_sql(db, "SELECT n FROM t", 3))
+    assert out["truncated"] and len(out["rows"]) == 3
+    assert json.loads(run_guarded_sql(db, "SELECT n FROM t", 4)) == db.rows
+
+
+def test_report_test_query_is_not_flagged_as_capped_but_chat_is():
+    from docs_assistant.tools import run_guarded_sql
+
+    db = FakeDb(rows=[{"n": i} for i in range(5)])
+    assert json.loads(run_guarded_sql(db, "SELECT TOP 5 n FROM t", 5, flag_cap=False)) == db.rows
+    assert json.loads(run_guarded_sql(db, "SELECT TOP 5 n FROM t", 5))["truncated"] is True
+
+
+def test_sql_tool_error_drops_driver_prefix():
+    from docs_assistant.tools import run_guarded_sql
+
+    db = FakeDb(error=RuntimeError("('42S22', \"[42S22] [Microsoft][ODBC Driver 18][SQL Server]Invalid column name 'X'.\")"))
+    out = run_guarded_sql(db, "SELECT X FROM t", 5)
+    assert "Invalid column name" in out and "Microsoft" not in out

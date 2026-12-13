@@ -81,3 +81,21 @@ def test_api_key_when_configured():
     assert client.post("/webhook/ask", json={"question": "hi"}).status_code == 401
     r = client.post("/webhook/ask", json={"question": "hi"}, headers={"X-API-Key": "k"})
     assert r.status_code == 200
+
+
+def test_non_ascii_api_key_is_401_not_500():
+    client = make_client({"ASK_AGENT": ScriptedModel("ok"), "ASK_QA": ScriptedModel()}, api_key="k")
+    r = client.post("/webhook/ask", json={"question": "hi"}, headers={"X-API-Key": "é".encode("latin-1")})
+    assert r.status_code == 401
+
+
+def test_upload_over_limit_is_413(monkeypatch):
+    monkeypatch.setattr("docs_assistant.server.MAX_UPLOAD_BYTES", 10)
+    r = make_client({}).post("/form/user-guide", files=[("files", ("a.pdf", io.BytesIO(b"x" * 11), "application/pdf"))])
+    assert r.status_code == 413
+
+
+def test_report_returns_429_when_all_slots_busy(monkeypatch):
+    monkeypatch.setattr("docs_assistant.server.MAX_CONCURRENT_REPORTS", 0)
+    r = make_client({}).post("/webhook/isem-report", json={"question": "x"})
+    assert r.status_code == 429

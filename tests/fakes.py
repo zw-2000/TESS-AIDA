@@ -34,7 +34,7 @@ class FakeStore:
         self.queries.append((query, k))
         return self.docs[:k]
 
-    def add_documents(self, docs, batch_size=5000):
+    def add_documents(self, docs, batch_size=5000, key="source"):
         self.added.extend(docs)
         return len(docs)
 

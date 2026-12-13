@@ -62,6 +62,9 @@ def test_comment_cannot_dodge_row_cap(fixed_now):
     ("SELECT TOP 10 a FROM t", "SELECT TOP 10 a FROM t"),
     ("SELECT TOP (20000) a FROM t", "SELECT TOP 5000  a FROM t"),  # double space, as in n8n
     ("WITH x AS (SELECT 1 a) SELECT a FROM x", "WITH x AS (SELECT 1 a) SELECT a FROM x"),
+    ("SELECT TOP 50 PERCENT * FROM t", "SELECT TOP 50 PERCENT * FROM t"),
+    ("SELECT TOP (1+1) a FROM t", "SELECT TOP (1+1) a FROM t"),
+    ("SELECT TOP (@n) a FROM t", "SELECT TOP (@n) a FROM t"),
 ])
 def test_row_cap(sql, expected):
     assert apply_row_cap(sql, 5000) == expected

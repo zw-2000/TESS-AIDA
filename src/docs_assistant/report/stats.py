@@ -10,7 +10,8 @@ from typing import Any
 
 from .jsfmt import js_num_out, js_number, js_round2, js_string
 
-_ID_LIKE = re.compile(r"(^id$|id$|_id|code|number|^no$|phone|account|ref)", re.IGNORECASE)
+_ID_WORDS = {"id", "no", "code", "number", "phone", "ref"}
+_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
 _DATE_STR = re.compile(r"^\d{4}-\d{2}-\d{2}")
 
 
@@ -30,7 +31,7 @@ def to_number(v: Any) -> float:
 
 
 def is_id_like(column: str) -> bool:
-    return bool(_ID_LIKE.search(column))
+    return any(w.lower() in _ID_WORDS for w in _WORD.findall(column))
 
 
 def is_date(v: Any) -> bool:
