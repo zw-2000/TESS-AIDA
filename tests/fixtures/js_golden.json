@@ -1,0 +1,2862 @@
+{
+ "fixed_now": "2026-12-13T05:30:00.000Z",
+ "validate": [
+  {
+   "question": "cases by status pdf",
+   "agent_output": "{\"format\":\"pdf\",\"title\":\"Cases by status\",\"sql\":\"SELECT CASE_STATUS AS Status, COUNT(*) AS Total FROM dbo.RF_CASE GROUP BY CASE_STATUS\",\"notes\":\"Counts cases per status.\"}",
+   "expected": {
+    "valid": true,
+    "errors": [],
+    "question": "cases by status pdf",
+    "sql": "SELECT TOP 5000 CASE_STATUS AS Status, COUNT(*) AS Total FROM dbo.RF_CASE GROUP BY CASE_STATUS",
+    "format": "pdf",
+    "title": "Cases by status",
+    "fileBase": "Cases_by_status_202612130530",
+    "notes": "Counts cases per status."
+   }
+  },
+  {
+   "question": "top 10 customers excel",
+   "agent_output": "{\"format\":\"excel\",\"title\":\"Top 10 customers\",\"sql\":\"SELECT TOP 10 INFO_NAME AS CustomerName FROM dbo.CUST ORDER BY INFO_NAME\",\"notes\":\"n\"}",
+   "expected": {
+    "valid": true,
+    "errors": [],
+    "question": "top 10 customers excel",
+    "sql": "SELECT TOP 10 INFO_NAME AS CustomerName FROM dbo.CUST ORDER BY INFO_NAME",
+    "format": "excel",
+    "title": "Top 10 customers",
+    "fileBase": "Top_10_customers_202612130530",
+    "notes": "n"
+   }
+  },
+  {
+   "question": "export monitoring list",
+   "agent_output": "Here you go:\n```sql\nSELECT TRAN_DATE, TRAN_COUNT_TX FROM dbo.TM_ADVQUERYLIST\n```",
+   "expected": {
+    "valid": true,
+    "errors": [],
+    "question": "export monitoring list",
+    "sql": "SELECT TOP 5000 TRAN_DATE, TRAN_COUNT_TX FROM dbo.TM_ADVQUERYLIST",
+    "format": "excel",
+    "title": "export monitoring list",
+    "fileBase": "export_monitoring_list_202612130530",
+    "notes": ""
+   }
+  },
+  {
+   "question": "delete everything",
+   "agent_output": "{\"format\":\"pdf\",\"title\":\"x\",\"sql\":\"DELETE FROM dbo.RF_CASE\",\"notes\":\"\"}",
+   "expected": {
+    "valid": false,
+    "errors": [
+     "Only SELECT queries are allowed.",
+     "Query contains a forbidden keyword."
+    ],
+    "question": "delete everything",
+    "sql": "DELETE FROM dbo.RF_CASE",
+    "format": "pdf",
+    "title": "x",
+    "fileBase": "x_202612130530",
+    "notes": "",
+    "agentRaw": "{\"format\":\"pdf\",\"title\":\"x\",\"sql\":\"DELETE FROM dbo.RF_CASE\",\"notes\":\"\"}"
+   }
+  },
+  {
+   "question": "two statements",
+   "agent_output": "{\"format\":\"pdf\",\"title\":\"x\",\"sql\":\"SELECT 1; DROP TABLE dbo.RF_CASE\",\"notes\":\"\"}",
+   "expected": {
+    "valid": false,
+    "errors": [
+     "Multiple statements are not allowed.",
+     "Query contains a forbidden keyword."
+    ],
+    "question": "two statements",
+    "sql": "SELECT TOP 5000 1; DROP TABLE dbo.RF_CASE",
+    "format": "pdf",
+    "title": "x",
+    "fileBase": "x_202612130530",
+    "notes": "",
+    "agentRaw": "{\"format\":\"pdf\",\"title\":\"x\",\"sql\":\"SELECT 1; DROP TABLE dbo.RF_CASE\",\"notes\":\"\"}"
+   }
+  },
+  {
+   "question": "newline in json",
+   "agent_output": "{\"format\":\"xlsx\",\"title\":\"Cases\nlist\",\"sql\":\"SELECT CASE_ID\nFROM dbo.RF_CASE\",\"notes\":\"multi\nline\"}",
+   "expected": {
+    "valid": true,
+    "errors": [],
+    "question": "newline in json",
+    "sql": "SELECT TOP 5000 CASE_ID FROM dbo.RF_CASE",
+    "format": "excel",
+    "title": "Cases list",
+    "fileBase": "Cases_list_202612130530",
+    "notes": "multi line"
+   }
+  },
+  {
+   "question": "percent report",
+   "agent_output": "{\"format\":\"pdf\",\"title\":\"Sample\",\"sql\":\"SELECT TOP 10 PERCENT CASE_ID FROM dbo.RF_CASE\",\"notes\":\"\"}",
+   "expected": {
+    "valid": true,
+    "errors": [],
+    "question": "percent report",
+    "sql": "SELECT TOP 10 PERCENT CASE_ID FROM dbo.RF_CASE",
+    "format": "pdf",
+    "title": "Sample",
+    "fileBase": "Sample_202612130530",
+    "notes": ""
+   }
+  },
+  {
+   "question": "distinct statuses",
+   "agent_output": "{\"format\":\"pdf\",\"title\":\"Statuses\",\"sql\":\"SELECT DISTINCT CASE_STATUS FROM dbo.RF_CASE\",\"notes\":\"\"}",
+   "expected": {
+    "valid": true,
+    "errors": [],
+    "question": "distinct statuses",
+    "sql": "SELECT DISTINCT TOP 5000 CASE_STATUS FROM dbo.RF_CASE",
+    "format": "pdf",
+    "title": "Statuses",
+    "fileBase": "Statuses_202612130530",
+    "notes": ""
+   }
+  },
+  {
+   "question": "big top",
+   "agent_output": "{\"format\":\"excel\",\"title\":\"All\",\"sql\":\"SELECT DISTINCT TOP (9000) CASE_ID FROM dbo.RF_CASE\",\"notes\":\"\"}",
+   "expected": {
+    "valid": true,
+    "errors": [],
+    "question": "big top",
+    "sql": "SELECT DISTINCT TOP 5000  CASE_ID FROM dbo.RF_CASE",
+    "format": "excel",
+    "title": "All",
+    "fileBase": "All_202612130530",
+    "notes": ""
+   }
+  },
+  {
+   "question": "cte summary",
+   "agent_output": "{\"format\":\"pdf\",\"title\":\"CTE\",\"sql\":\"WITH x AS (SELECT CASE_ID FROM dbo.RF_CASE) SELECT COUNT(*) AS N FROM x;\",\"notes\":\"\"}",
+   "expected": {
+    "valid": true,
+    "errors": [],
+    "question": "cte summary",
+    "sql": "WITH x AS (SELECT CASE_ID FROM dbo.RF_CASE) SELECT COUNT(*) AS N FROM x",
+    "format": "pdf",
+    "title": "CTE",
+    "fileBase": "CTE_202612130530",
+    "notes": ""
+   }
+  },
+  {
+   "question": "download raw data of cases",
+   "agent_output": "{\"title\":\"Raw cases\",\"sql\":\"SELECT CASE_ID FROM dbo.RF_CASE\",\"notes\":\"\"}",
+   "expected": {
+    "valid": true,
+    "errors": [],
+    "question": "download raw data of cases",
+    "sql": "SELECT TOP 5000 CASE_ID FROM dbo.RF_CASE",
+    "format": "excel",
+    "title": "Raw cases",
+    "fileBase": "Raw_cases_202612130530",
+    "notes": ""
+   }
+  },
+  {
+   "question": "why are cases rising",
+   "agent_output": "I could not find a table for that.",
+   "expected": {
+    "valid": false,
+    "errors": [
+     "The agent did not return a SQL query."
+    ],
+    "question": "why are cases rising",
+    "sql": "",
+    "format": "pdf",
+    "title": "why are cases rising",
+    "fileBase": "why_are_cases_rising_202612130530",
+    "notes": "",
+    "agentRaw": "I could not find a table for that."
+   }
+  },
+  {
+   "question": "",
+   "agent_output": "{\"format\":\"pdf\",\"title\":\"\",\"sql\":\"SELECT 1 AS One\",\"notes\":\"\"}",
+   "expected": {
+    "valid": false,
+    "errors": [
+     "Missing \"question\" in request body."
+    ],
+    "question": "",
+    "sql": "SELECT TOP 5000 1 AS One",
+    "format": "pdf",
+    "title": "iSEM Report",
+    "fileBase": "iSEM_Report_202612130530",
+    "notes": "",
+    "agentRaw": "{\"format\":\"pdf\",\"title\":\"\",\"sql\":\"SELECT 1 AS One\",\"notes\":\"\"}"
+   }
+  },
+  {
+   "question": "select into",
+   "agent_output": "{\"format\":\"pdf\",\"title\":\"t\",\"sql\":\"SELECT * INTO dbo.X FROM dbo.RF_CASE\",\"notes\":\"\"}",
+   "expected": {
+    "valid": false,
+    "errors": [
+     "Query contains a forbidden keyword."
+    ],
+    "question": "select into",
+    "sql": "SELECT TOP 5000 * INTO dbo.X FROM dbo.RF_CASE",
+    "format": "pdf",
+    "title": "t",
+    "fileBase": "t_202612130530",
+    "notes": "",
+    "agentRaw": "{\"format\":\"pdf\",\"title\":\"t\",\"sql\":\"SELECT * INTO dbo.X FROM dbo.RF_CASE\",\"notes\":\"\"}"
+   }
+  },
+  {
+   "question": "Report: Cases / Level (2026)!",
+   "agent_output": "{\"format\":\"PDF\",\"title\":\"Report: Cases / Level (2026)! with a very long title that keeps going and going past eighty characters\",\"sql\":\"select CASE_LEVEL from dbo.RF_CASE\",\"notes\":\"\"}",
+   "expected": {
+    "valid": true,
+    "errors": [],
+    "question": "Report: Cases / Level (2026)!",
+    "sql": "SELECT TOP 5000 CASE_LEVEL from dbo.RF_CASE",
+    "format": "pdf",
+    "title": "Report: Cases / Level (2026)! with a very long title that keeps going and going ",
+    "fileBase": "Report_Cases_Level_2026_with_a_very_long_title_that_keeps_go_202612130530",
+    "notes": ""
+   }
+  }
+ ],
+ "stats": [
+  {
+   "name": "mixed",
+   "meta": {
+    "question": "Show open cases & amounts",
+    "sql": "SELECT TOP 5000 CASE_ID FROM dbo.RF_CASE",
+    "title": "Open <cases>",
+    "fileBase": "Open_cases_202612130530"
+   },
+   "rows": [
+    {
+     "CASE_ID": 101,
+     "Status": "OPEN",
+     "Amount": 1500.5,
+     "Score": "12",
+     "BranchCode": "0012",
+     "Created": "2026-01-05T08:00:00.000Z",
+     "Note": null,
+     "Level": "1"
+    },
+    {
+     "CASE_ID": 102,
+     "Status": "CLOSED",
+     "Amount": 250,
+     "Score": "7.25",
+     "BranchCode": "0013",
+     "Created": "2026-02-10T09:30:00.000Z",
+     "Note": "",
+     "Level": "2"
+    },
+    {
+     "CASE_ID": 103,
+     "Status": "OPEN",
+     "Amount": 1234567.891,
+     "Score": "3",
+     "BranchCode": "0012",
+     "Created": "2025-12-31T23:00:00.000Z",
+     "Note": "check <b>this</b> & \"that\"",
+     "Level": "1"
+    },
+    {
+     "CASE_ID": 104,
+     "Status": "OPEN",
+     "Amount": -20.005,
+     "Score": "1e3",
+     "BranchCode": "0014",
+     "Created": "2026-03-01",
+     "Note": "x",
+     "Level": "01"
+    }
+   ],
+   "explanation": "```html\n<h2>Summary</h2><p>There are <strong>4</strong> cases.</p><script>alert(1)</script><div>wrapped</div><ul><li>One</li></ul>```",
+   "expected_stats": {
+    "question": "Show open cases & amounts",
+    "sql": "SELECT TOP 5000 CASE_ID FROM dbo.RF_CASE",
+    "title": "Open <cases>",
+    "fileBase": "Open_cases_202612130530",
+    "rowCount": 4,
+    "truncated": false,
+    "columns": [
+     "CASE_ID",
+     "Status",
+     "Amount",
+     "Score",
+     "BranchCode",
+     "Created",
+     "Note",
+     "Level"
+    ],
+    "colStats": [
+     {
+      "column": "CASE_ID",
+      "type": "text",
+      "nonEmpty": 4,
+      "nulls": 0,
+      "distinct": 4
+     },
+     {
+      "column": "Status",
+      "type": "text",
+      "nonEmpty": 4,
+      "nulls": 0,
+      "distinct": 2,
+      "top": [
+       {
+        "value": "OPEN",
+        "count": 3
+       },
+       {
+        "value": "CLOSED",
+        "count": 1
+       }
+      ]
+     },
+     {
+      "column": "Amount",
+      "type": "numeric",
+      "nonEmpty": 4,
+      "nulls": 0,
+      "sum": 1236298.39,
+      "avg": 309074.6,
+      "min": -20.005,
+      "max": 1234567.891
+     },
+     {
+      "column": "Score",
+      "type": "numeric",
+      "nonEmpty": 4,
+      "nulls": 0,
+      "sum": 1022.25,
+      "avg": 255.56,
+      "min": 3,
+      "max": 1000
+     },
+     {
+      "column": "BranchCode",
+      "type": "text",
+      "nonEmpty": 4,
+      "nulls": 0,
+      "distinct": 3,
+      "top": [
+       {
+        "value": "0012",
+        "count": 2
+       },
+       {
+        "value": "0013",
+        "count": 1
+       },
+       {
+        "value": "0014",
+        "count": 1
+       }
+      ]
+     },
+     {
+      "column": "Created",
+      "type": "date",
+      "nonEmpty": 4,
+      "nulls": 0,
+      "earliest": "2025-12-31",
+      "latest": "2026-03-01"
+     },
+     {
+      "column": "Note",
+      "type": "text",
+      "nonEmpty": 2,
+      "nulls": 2,
+      "distinct": 2
+     },
+     {
+      "column": "Level",
+      "type": "text",
+      "nonEmpty": 4,
+      "nulls": 0,
+      "distinct": 3,
+      "top": [
+       {
+        "value": "1",
+        "count": 2
+       },
+       {
+        "value": "2",
+        "count": 1
+       },
+       {
+        "value": "01",
+        "count": 1
+       }
+      ]
+     }
+    ],
+    "sample": [
+     {
+      "CASE_ID": 101,
+      "Status": "OPEN",
+      "Amount": 1500.5,
+      "Score": "12",
+      "BranchCode": "0012",
+      "Created": "2026-01-05T08:00:00.000Z",
+      "Note": null,
+      "Level": "1"
+     },
+     {
+      "CASE_ID": 102,
+      "Status": "CLOSED",
+      "Amount": 250,
+      "Score": "7.25",
+      "BranchCode": "0013",
+      "Created": "2026-02-10T09:30:00.000Z",
+      "Note": "",
+      "Level": "2"
+     },
+     {
+      "CASE_ID": 103,
+      "Status": "OPEN",
+      "Amount": 1234567.891,
+      "Score": "3",
+      "BranchCode": "0012",
+      "Created": "2025-12-31T23:00:00.000Z",
+      "Note": "check <b>this</b> & \"that\"",
+      "Level": "1"
+     },
+     {
+      "CASE_ID": 104,
+      "Status": "OPEN",
+      "Amount": -20.005,
+      "Score": "1e3",
+      "BranchCode": "0014",
+      "Created": "2026-03-01",
+      "Note": "x",
+      "Level": "01"
+     }
+    ],
+    "tableRows": [
+     {
+      "CASE_ID": 101,
+      "Status": "OPEN",
+      "Amount": 1500.5,
+      "Score": "12",
+      "BranchCode": "0012",
+      "Created": "2026-01-05T08:00:00.000Z",
+      "Note": null,
+      "Level": "1"
+     },
+     {
+      "CASE_ID": 102,
+      "Status": "CLOSED",
+      "Amount": 250,
+      "Score": "7.25",
+      "BranchCode": "0013",
+      "Created": "2026-02-10T09:30:00.000Z",
+      "Note": "",
+      "Level": "2"
+     },
+     {
+      "CASE_ID": 103,
+      "Status": "OPEN",
+      "Amount": 1234567.891,
+      "Score": "3",
+      "BranchCode": "0012",
+      "Created": "2025-12-31T23:00:00.000Z",
+      "Note": "check <b>this</b> & \"that\"",
+      "Level": "1"
+     },
+     {
+      "CASE_ID": 104,
+      "Status": "OPEN",
+      "Amount": -20.005,
+      "Score": "1e3",
+      "BranchCode": "0014",
+      "Created": "2026-03-01",
+      "Note": "x",
+      "Level": "01"
+     }
+    ]
+   },
+   "expected_html": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Open &lt;cases&gt;</title><style>\n@page{size:A4 landscape;margin:14mm}\nbody{font-family:Arial,Helvetica,sans-serif;color:#1f2933;font-size:11px}\nh1{font-size:20px;margin:0 0 4px;color:#0b3c5d}\nh2{font-size:14px;color:#0b3c5d;border-bottom:1px solid #d9e2ec;padding-bottom:3px;margin-top:18px}\n.meta{color:#52606d;font-size:10px;margin-bottom:10px}\n.req{background:#f0f4f8;padding:8px 10px;border-left:3px solid #0b3c5d;margin:8px 0}\ntable{border-collapse:collapse;width:100%;margin-top:6px}\nth,td{border:1px solid #d9e2ec;padding:4px 6px;text-align:left;vertical-align:top;word-break:break-word}\nth{background:#0b3c5d;color:#fff;font-weight:600}\ntr:nth-child(even) td{background:#f7f9fb}\nthead{display:table-header-group} tr{page-break-inside:avoid}\ncode{font-family:Consolas,monospace;font-size:9px;white-space:pre-wrap}\n</style></head><body>\n<h1>Open &lt;cases&gt;</h1>\n<div class=\"meta\">iSEM.ai report · generated 2026-12-13 05:30 UTC · 4 row(s)</div>\n<div class=\"req\"><strong>Request:</strong> Show open cases &amp; amounts</div>\n\n<h2>Summary</h2><p>There are <strong>4</strong> cases.</p>wrapped<ul><li>One</li></ul>\n<h2>Column Overview</h2>\n<table><thead><tr><th>Column</th><th>Type</th><th>Non-empty</th><th>Empty</th><th>Profile</th></tr></thead><tbody><tr><td>CASE_ID</td><td>text</td><td>4</td><td>0</td><td>4 distinct</td></tr><tr><td>Status</td><td>text</td><td>4</td><td>0</td><td>2 distinct · most common: OPEN (3), CLOSED (1)</td></tr><tr><td>Amount</td><td>numeric</td><td>4</td><td>0</td><td>sum 1,236,298.39 · avg 309,074.6 · min -20.005 · max 1,234,567.891</td></tr><tr><td>Score</td><td>numeric</td><td>4</td><td>0</td><td>sum 1,022.25 · avg 255.56 · min 3 · max 1,000</td></tr><tr><td>BranchCode</td><td>text</td><td>4</td><td>0</td><td>3 distinct · most common: 0012 (2), 0013 (1), 0014 (1)</td></tr><tr><td>Created</td><td>date</td><td>4</td><td>0</td><td>2025-12-31 → 2026-03-01</td></tr><tr><td>Note</td><td>text</td><td>2</td><td>2</td><td>2 distinct</td></tr><tr><td>Level</td><td>text</td><td>4</td><td>0</td><td>3 distinct · most common: 1 (2), 2 (1), 01 (1)</td></tr></tbody></table>\n<h2>Data</h2>\n<table><thead><tr><th>CASE_ID</th><th>Status</th><th>Amount</th><th>Score</th><th>BranchCode</th><th>Created</th><th>Note</th><th>Level</th></tr></thead><tbody><tr><td>101</td><td>OPEN</td><td>1500.5</td><td>12</td><td>0012</td><td>2026-01-05T08:00:00.000Z</td><td></td><td>1</td></tr><tr><td>102</td><td>CLOSED</td><td>250</td><td>7.25</td><td>0013</td><td>2026-02-10T09:30:00.000Z</td><td></td><td>2</td></tr><tr><td>103</td><td>OPEN</td><td>1234567.891</td><td>3</td><td>0012</td><td>2025-12-31T23:00:00.000Z</td><td>check &lt;b&gt;this&lt;/b&gt; &amp; &quot;that&quot;</td><td>1</td></tr><tr><td>104</td><td>OPEN</td><td>-20.005</td><td>1e3</td><td>0014</td><td>2026-03-01</td><td>x</td><td>01</td></tr></tbody></table>\n<h2>Query</h2><code>SELECT TOP 5000 CASE_ID FROM dbo.RF_CASE</code>\n</body></html>",
+   "expected_prompt": "You are writing the explanation section of a PDF data report for the iSEM.ai fraud detection and AML screening system.\n\nUser request: Show open cases & amounts\n\nSQL used: SELECT TOP 5000 CASE_ID FROM dbo.RF_CASE\n\nRows returned: 4\n\nColumn statistics (computed from ALL returned rows):\n[{\"column\":\"CASE_ID\",\"type\":\"text\",\"nonEmpty\":4,\"nulls\":0,\"distinct\":4},{\"column\":\"Status\",\"type\":\"text\",\"nonEmpty\":4,\"nulls\":0,\"distinct\":2,\"top\":[{\"value\":\"OPEN\",\"count\":3},{\"value\":\"CLOSED\",\"count\":1}]},{\"column\":\"Amount\",\"type\":\"numeric\",\"nonEmpty\":4,\"nulls\":0,\"sum\":1236298.39,\"avg\":309074.6,\"min\":-20.005,\"max\":1234567.891},{\"column\":\"Score\",\"type\":\"numeric\",\"nonEmpty\":4,\"nulls\":0,\"sum\":1022.25,\"avg\":255.56,\"min\":3,\"max\":1000},{\"column\":\"BranchCode\",\"type\":\"text\",\"nonEmpty\":4,\"nulls\":0,\"distinct\":3,\"top\":[{\"value\":\"0012\",\"count\":2},{\"value\":\"0013\",\"count\":1},{\"value\":\"0014\",\"count\":1}]},{\"column\":\"Created\",\"type\":\"date\",\"nonEmpty\":4,\"nulls\":0,\"earliest\":\"2025-12-31\",\"latest\":\"2026-03-01\"},{\"column\":\"Note\",\"type\":\"text\",\"nonEmpty\":2,\"nulls\":2,\"distinct\":2},{\"column\":\"Level\",\"type\":\"text\",\"nonEmpty\":4,\"nulls\":0,\"distinct\":3,\"top\":[{\"value\":\"1\",\"count\":2},{\"value\":\"2\",\"count\":1},{\"value\":\"01\",\"count\":1}]}]\n\nSample rows (first 15):\n[{\"CASE_ID\":101,\"Status\":\"OPEN\",\"Amount\":1500.5,\"Score\":\"12\",\"BranchCode\":\"0012\",\"Created\":\"2026-01-05T08:00:00.000Z\",\"Note\":null,\"Level\":\"1\"},{\"CASE_ID\":102,\"Status\":\"CLOSED\",\"Amount\":250,\"Score\":\"7.25\",\"BranchCode\":\"0013\",\"Created\":\"2026-02-10T09:30:00.000Z\",\"Note\":\"\",\"Level\":\"2\"},{\"CASE_ID\":103,\"Status\":\"OPEN\",\"Amount\":1234567.891,\"Score\":\"3\",\"BranchCode\":\"0012\",\"Created\":\"2025-12-31T23:00:00.000Z\",\"Note\":\"check <b>this</b> & \\\"that\\\"\",\"Level\":\"1\"},{\"CASE_ID\":104,\"Status\":\"OPEN\",\"Amount\":-20.005,\"Score\":\"1e3\",\"BranchCode\":\"0014\",\"Created\":\"2026-03-01\",\"Note\":\"x\",\"Level\":\"01\"}]\n\nWrite the explanation as an HTML fragment using only <h2>, <p>, <ul>, <li>, <strong>. Sections:\n<h2>Summary</h2> 2-4 sentences that directly answer the user's request.\n<h2>Key Findings</h2> 3-6 bullets with concrete numbers taken from the statistics above.\n<h2>Notes</h2> data caveats: row cap, empty values, what this data does not show.\nRules: use only numbers present above, never invent values. If 0 rows, say no matching records were found and suggest how to widen the request. No markdown, no code fences, no preamble."
+  },
+  {
+   "name": "empty",
+   "meta": {
+    "question": "Nothing",
+    "sql": "SELECT TOP 5000 X FROM T",
+    "title": "Empty",
+    "fileBase": "Empty_202612130530"
+   },
+   "rows": [],
+   "explanation": "",
+   "expected_stats": {
+    "question": "Nothing",
+    "sql": "SELECT TOP 5000 X FROM T",
+    "title": "Empty",
+    "fileBase": "Empty_202612130530",
+    "rowCount": 0,
+    "truncated": false,
+    "columns": [],
+    "colStats": [],
+    "sample": [],
+    "tableRows": []
+   },
+   "expected_html": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Empty</title><style>\n@page{size:A4 landscape;margin:14mm}\nbody{font-family:Arial,Helvetica,sans-serif;color:#1f2933;font-size:11px}\nh1{font-size:20px;margin:0 0 4px;color:#0b3c5d}\nh2{font-size:14px;color:#0b3c5d;border-bottom:1px solid #d9e2ec;padding-bottom:3px;margin-top:18px}\n.meta{color:#52606d;font-size:10px;margin-bottom:10px}\n.req{background:#f0f4f8;padding:8px 10px;border-left:3px solid #0b3c5d;margin:8px 0}\ntable{border-collapse:collapse;width:100%;margin-top:6px}\nth,td{border:1px solid #d9e2ec;padding:4px 6px;text-align:left;vertical-align:top;word-break:break-word}\nth{background:#0b3c5d;color:#fff;font-weight:600}\ntr:nth-child(even) td{background:#f7f9fb}\nthead{display:table-header-group} tr{page-break-inside:avoid}\ncode{font-family:Consolas,monospace;font-size:9px;white-space:pre-wrap}\n</style></head><body>\n<h1>Empty</h1>\n<div class=\"meta\">iSEM.ai report · generated 2026-12-13 05:30 UTC · 0 row(s)</div>\n<div class=\"req\"><strong>Request:</strong> Nothing</div>\n<p>No explanation was generated.</p>\n<h2>Column Overview</h2>\n<table><thead><tr><th>Column</th><th>Type</th><th>Non-empty</th><th>Empty</th><th>Profile</th></tr></thead><tbody></tbody></table>\n<h2>Data</h2>\n<p>No matching records were found.</p>\n<h2>Query</h2><code>SELECT TOP 5000 X FROM T</code>\n</body></html>",
+   "expected_prompt": "You are writing the explanation section of a PDF data report for the iSEM.ai fraud detection and AML screening system.\n\nUser request: Nothing\n\nSQL used: SELECT TOP 5000 X FROM T\n\nRows returned: 0\n\nColumn statistics (computed from ALL returned rows):\n[]\n\nSample rows (first 15):\n[]\n\nWrite the explanation as an HTML fragment using only <h2>, <p>, <ul>, <li>, <strong>. Sections:\n<h2>Summary</h2> 2-4 sentences that directly answer the user's request.\n<h2>Key Findings</h2> 3-6 bullets with concrete numbers taken from the statistics above.\n<h2>Notes</h2> data caveats: row cap, empty values, what this data does not show.\nRules: use only numbers present above, never invent values. If 0 rows, say no matching records were found and suggest how to widen the request. No markdown, no code fences, no preamble."
+  },
+  {
+   "name": "many",
+   "meta": {
+    "question": "Totals by region",
+    "sql": "SELECT TOP 5000 Region, Total FROM T",
+    "title": "Totals",
+    "fileBase": "Totals_202612130530"
+   },
+   "rows": [
+    {
+     "Region": "North",
+     "Total": 0,
+     "TxnRef": "R0"
+    },
+    {
+     "Region": "South",
+     "Total": 3,
+     "TxnRef": "R1"
+    },
+    {
+     "Region": "East",
+     "Total": 6,
+     "TxnRef": "R2"
+    },
+    {
+     "Region": "North",
+     "Total": 9,
+     "TxnRef": "R3"
+    },
+    {
+     "Region": "South",
+     "Total": 12,
+     "TxnRef": "R4"
+    },
+    {
+     "Region": "East",
+     "Total": 15,
+     "TxnRef": "R5"
+    },
+    {
+     "Region": "North",
+     "Total": 18,
+     "TxnRef": "R6"
+    },
+    {
+     "Region": "South",
+     "Total": 21,
+     "TxnRef": "R7"
+    },
+    {
+     "Region": "East",
+     "Total": 24,
+     "TxnRef": "R8"
+    },
+    {
+     "Region": "North",
+     "Total": 27,
+     "TxnRef": "R9"
+    },
+    {
+     "Region": "South",
+     "Total": 30,
+     "TxnRef": "R10"
+    },
+    {
+     "Region": "East",
+     "Total": 33,
+     "TxnRef": "R11"
+    },
+    {
+     "Region": "North",
+     "Total": 36,
+     "TxnRef": "R12"
+    },
+    {
+     "Region": "South",
+     "Total": 39,
+     "TxnRef": "R13"
+    },
+    {
+     "Region": "East",
+     "Total": 42,
+     "TxnRef": "R14"
+    },
+    {
+     "Region": "North",
+     "Total": 45,
+     "TxnRef": "R15"
+    },
+    {
+     "Region": "South",
+     "Total": 48,
+     "TxnRef": "R16"
+    },
+    {
+     "Region": "East",
+     "Total": 51,
+     "TxnRef": "R17"
+    },
+    {
+     "Region": "North",
+     "Total": 54,
+     "TxnRef": "R18"
+    },
+    {
+     "Region": "South",
+     "Total": 57,
+     "TxnRef": "R19"
+    },
+    {
+     "Region": "East",
+     "Total": 60,
+     "TxnRef": "R20"
+    },
+    {
+     "Region": "North",
+     "Total": 63,
+     "TxnRef": "R21"
+    },
+    {
+     "Region": "South",
+     "Total": 66,
+     "TxnRef": "R22"
+    },
+    {
+     "Region": "East",
+     "Total": 69,
+     "TxnRef": "R23"
+    },
+    {
+     "Region": "North",
+     "Total": 72,
+     "TxnRef": "R24"
+    },
+    {
+     "Region": "South",
+     "Total": 75,
+     "TxnRef": "R25"
+    },
+    {
+     "Region": "East",
+     "Total": 78,
+     "TxnRef": "R26"
+    },
+    {
+     "Region": "North",
+     "Total": 81,
+     "TxnRef": "R27"
+    },
+    {
+     "Region": "South",
+     "Total": 84,
+     "TxnRef": "R28"
+    },
+    {
+     "Region": "East",
+     "Total": 87,
+     "TxnRef": "R29"
+    },
+    {
+     "Region": "North",
+     "Total": 90,
+     "TxnRef": "R30"
+    },
+    {
+     "Region": "South",
+     "Total": 93,
+     "TxnRef": "R31"
+    },
+    {
+     "Region": "East",
+     "Total": 96,
+     "TxnRef": "R32"
+    },
+    {
+     "Region": "North",
+     "Total": 99,
+     "TxnRef": "R33"
+    },
+    {
+     "Region": "South",
+     "Total": 102,
+     "TxnRef": "R34"
+    },
+    {
+     "Region": "East",
+     "Total": 105,
+     "TxnRef": "R35"
+    },
+    {
+     "Region": "North",
+     "Total": 108,
+     "TxnRef": "R36"
+    },
+    {
+     "Region": "South",
+     "Total": 111,
+     "TxnRef": "R37"
+    },
+    {
+     "Region": "East",
+     "Total": 114,
+     "TxnRef": "R38"
+    },
+    {
+     "Region": "North",
+     "Total": 117,
+     "TxnRef": "R39"
+    },
+    {
+     "Region": "South",
+     "Total": 120,
+     "TxnRef": "R40"
+    },
+    {
+     "Region": "East",
+     "Total": 123,
+     "TxnRef": "R41"
+    },
+    {
+     "Region": "North",
+     "Total": 126,
+     "TxnRef": "R42"
+    },
+    {
+     "Region": "South",
+     "Total": 129,
+     "TxnRef": "R43"
+    },
+    {
+     "Region": "East",
+     "Total": 132,
+     "TxnRef": "R44"
+    },
+    {
+     "Region": "North",
+     "Total": 135,
+     "TxnRef": "R45"
+    },
+    {
+     "Region": "South",
+     "Total": 138,
+     "TxnRef": "R46"
+    },
+    {
+     "Region": "East",
+     "Total": 141,
+     "TxnRef": "R47"
+    },
+    {
+     "Region": "North",
+     "Total": 144,
+     "TxnRef": "R48"
+    },
+    {
+     "Region": "South",
+     "Total": 147,
+     "TxnRef": "R49"
+    },
+    {
+     "Region": "East",
+     "Total": 150,
+     "TxnRef": "R50"
+    },
+    {
+     "Region": "North",
+     "Total": 153,
+     "TxnRef": "R51"
+    },
+    {
+     "Region": "South",
+     "Total": 156,
+     "TxnRef": "R52"
+    },
+    {
+     "Region": "East",
+     "Total": 159,
+     "TxnRef": "R53"
+    },
+    {
+     "Region": "North",
+     "Total": 162,
+     "TxnRef": "R54"
+    },
+    {
+     "Region": "South",
+     "Total": 165,
+     "TxnRef": "R55"
+    },
+    {
+     "Region": "East",
+     "Total": 168,
+     "TxnRef": "R56"
+    },
+    {
+     "Region": "North",
+     "Total": 171,
+     "TxnRef": "R57"
+    },
+    {
+     "Region": "South",
+     "Total": 174,
+     "TxnRef": "R58"
+    },
+    {
+     "Region": "East",
+     "Total": 177,
+     "TxnRef": "R59"
+    },
+    {
+     "Region": "North",
+     "Total": 180,
+     "TxnRef": "R60"
+    },
+    {
+     "Region": "South",
+     "Total": 183,
+     "TxnRef": "R61"
+    },
+    {
+     "Region": "East",
+     "Total": 186,
+     "TxnRef": "R62"
+    },
+    {
+     "Region": "North",
+     "Total": 189,
+     "TxnRef": "R63"
+    },
+    {
+     "Region": "South",
+     "Total": 192,
+     "TxnRef": "R64"
+    },
+    {
+     "Region": "East",
+     "Total": 195,
+     "TxnRef": "R65"
+    },
+    {
+     "Region": "North",
+     "Total": 198,
+     "TxnRef": "R66"
+    },
+    {
+     "Region": "South",
+     "Total": 201,
+     "TxnRef": "R67"
+    },
+    {
+     "Region": "East",
+     "Total": 204,
+     "TxnRef": "R68"
+    },
+    {
+     "Region": "North",
+     "Total": 207,
+     "TxnRef": "R69"
+    },
+    {
+     "Region": "South",
+     "Total": 210,
+     "TxnRef": "R70"
+    },
+    {
+     "Region": "East",
+     "Total": 213,
+     "TxnRef": "R71"
+    },
+    {
+     "Region": "North",
+     "Total": 216,
+     "TxnRef": "R72"
+    },
+    {
+     "Region": "South",
+     "Total": 219,
+     "TxnRef": "R73"
+    },
+    {
+     "Region": "East",
+     "Total": 222,
+     "TxnRef": "R74"
+    },
+    {
+     "Region": "North",
+     "Total": 225,
+     "TxnRef": "R75"
+    },
+    {
+     "Region": "South",
+     "Total": 228,
+     "TxnRef": "R76"
+    },
+    {
+     "Region": "East",
+     "Total": 231,
+     "TxnRef": "R77"
+    },
+    {
+     "Region": "North",
+     "Total": 234,
+     "TxnRef": "R78"
+    },
+    {
+     "Region": "South",
+     "Total": 237,
+     "TxnRef": "R79"
+    },
+    {
+     "Region": "East",
+     "Total": 240,
+     "TxnRef": "R80"
+    },
+    {
+     "Region": "North",
+     "Total": 243,
+     "TxnRef": "R81"
+    },
+    {
+     "Region": "South",
+     "Total": 246,
+     "TxnRef": "R82"
+    },
+    {
+     "Region": "East",
+     "Total": 249,
+     "TxnRef": "R83"
+    },
+    {
+     "Region": "North",
+     "Total": 252,
+     "TxnRef": "R84"
+    },
+    {
+     "Region": "South",
+     "Total": 255,
+     "TxnRef": "R85"
+    },
+    {
+     "Region": "East",
+     "Total": 258,
+     "TxnRef": "R86"
+    },
+    {
+     "Region": "North",
+     "Total": 261,
+     "TxnRef": "R87"
+    },
+    {
+     "Region": "South",
+     "Total": 264,
+     "TxnRef": "R88"
+    },
+    {
+     "Region": "East",
+     "Total": 267,
+     "TxnRef": "R89"
+    },
+    {
+     "Region": "North",
+     "Total": 270,
+     "TxnRef": "R90"
+    },
+    {
+     "Region": "South",
+     "Total": 273,
+     "TxnRef": "R91"
+    },
+    {
+     "Region": "East",
+     "Total": 276,
+     "TxnRef": "R92"
+    },
+    {
+     "Region": "North",
+     "Total": 279,
+     "TxnRef": "R93"
+    },
+    {
+     "Region": "South",
+     "Total": 282,
+     "TxnRef": "R94"
+    },
+    {
+     "Region": "East",
+     "Total": 285,
+     "TxnRef": "R95"
+    },
+    {
+     "Region": "North",
+     "Total": 288,
+     "TxnRef": "R96"
+    },
+    {
+     "Region": "South",
+     "Total": 291,
+     "TxnRef": "R97"
+    },
+    {
+     "Region": "East",
+     "Total": 294,
+     "TxnRef": "R98"
+    },
+    {
+     "Region": "North",
+     "Total": 297,
+     "TxnRef": "R99"
+    },
+    {
+     "Region": "South",
+     "Total": 300,
+     "TxnRef": "R100"
+    },
+    {
+     "Region": "East",
+     "Total": 303,
+     "TxnRef": "R101"
+    },
+    {
+     "Region": "North",
+     "Total": 306,
+     "TxnRef": "R102"
+    },
+    {
+     "Region": "South",
+     "Total": 309,
+     "TxnRef": "R103"
+    },
+    {
+     "Region": "East",
+     "Total": 312,
+     "TxnRef": "R104"
+    },
+    {
+     "Region": "North",
+     "Total": 315,
+     "TxnRef": "R105"
+    },
+    {
+     "Region": "South",
+     "Total": 318,
+     "TxnRef": "R106"
+    },
+    {
+     "Region": "East",
+     "Total": 321,
+     "TxnRef": "R107"
+    },
+    {
+     "Region": "North",
+     "Total": 324,
+     "TxnRef": "R108"
+    },
+    {
+     "Region": "South",
+     "Total": 327,
+     "TxnRef": "R109"
+    },
+    {
+     "Region": "East",
+     "Total": 330,
+     "TxnRef": "R110"
+    },
+    {
+     "Region": "North",
+     "Total": 333,
+     "TxnRef": "R111"
+    },
+    {
+     "Region": "South",
+     "Total": 336,
+     "TxnRef": "R112"
+    },
+    {
+     "Region": "East",
+     "Total": 339,
+     "TxnRef": "R113"
+    },
+    {
+     "Region": "North",
+     "Total": 342,
+     "TxnRef": "R114"
+    },
+    {
+     "Region": "South",
+     "Total": 345,
+     "TxnRef": "R115"
+    },
+    {
+     "Region": "East",
+     "Total": 348,
+     "TxnRef": "R116"
+    },
+    {
+     "Region": "North",
+     "Total": 351,
+     "TxnRef": "R117"
+    },
+    {
+     "Region": "South",
+     "Total": 354,
+     "TxnRef": "R118"
+    },
+    {
+     "Region": "East",
+     "Total": 357,
+     "TxnRef": "R119"
+    },
+    {
+     "Region": "North",
+     "Total": 360,
+     "TxnRef": "R120"
+    },
+    {
+     "Region": "South",
+     "Total": 363,
+     "TxnRef": "R121"
+    },
+    {
+     "Region": "East",
+     "Total": 366,
+     "TxnRef": "R122"
+    },
+    {
+     "Region": "North",
+     "Total": 369,
+     "TxnRef": "R123"
+    },
+    {
+     "Region": "South",
+     "Total": 372,
+     "TxnRef": "R124"
+    },
+    {
+     "Region": "East",
+     "Total": 375,
+     "TxnRef": "R125"
+    },
+    {
+     "Region": "North",
+     "Total": 378,
+     "TxnRef": "R126"
+    },
+    {
+     "Region": "South",
+     "Total": 381,
+     "TxnRef": "R127"
+    },
+    {
+     "Region": "East",
+     "Total": 384,
+     "TxnRef": "R128"
+    },
+    {
+     "Region": "North",
+     "Total": 387,
+     "TxnRef": "R129"
+    },
+    {
+     "Region": "South",
+     "Total": 390,
+     "TxnRef": "R130"
+    },
+    {
+     "Region": "East",
+     "Total": 393,
+     "TxnRef": "R131"
+    },
+    {
+     "Region": "North",
+     "Total": 396,
+     "TxnRef": "R132"
+    },
+    {
+     "Region": "South",
+     "Total": 399,
+     "TxnRef": "R133"
+    },
+    {
+     "Region": "East",
+     "Total": 402,
+     "TxnRef": "R134"
+    },
+    {
+     "Region": "North",
+     "Total": 405,
+     "TxnRef": "R135"
+    },
+    {
+     "Region": "South",
+     "Total": 408,
+     "TxnRef": "R136"
+    },
+    {
+     "Region": "East",
+     "Total": 411,
+     "TxnRef": "R137"
+    },
+    {
+     "Region": "North",
+     "Total": 414,
+     "TxnRef": "R138"
+    },
+    {
+     "Region": "South",
+     "Total": 417,
+     "TxnRef": "R139"
+    },
+    {
+     "Region": "East",
+     "Total": 420,
+     "TxnRef": "R140"
+    },
+    {
+     "Region": "North",
+     "Total": 423,
+     "TxnRef": "R141"
+    },
+    {
+     "Region": "South",
+     "Total": 426,
+     "TxnRef": "R142"
+    },
+    {
+     "Region": "East",
+     "Total": 429,
+     "TxnRef": "R143"
+    },
+    {
+     "Region": "North",
+     "Total": 432,
+     "TxnRef": "R144"
+    },
+    {
+     "Region": "South",
+     "Total": 435,
+     "TxnRef": "R145"
+    },
+    {
+     "Region": "East",
+     "Total": 438,
+     "TxnRef": "R146"
+    },
+    {
+     "Region": "North",
+     "Total": 441,
+     "TxnRef": "R147"
+    },
+    {
+     "Region": "South",
+     "Total": 444,
+     "TxnRef": "R148"
+    },
+    {
+     "Region": "East",
+     "Total": 447,
+     "TxnRef": "R149"
+    },
+    {
+     "Region": "North",
+     "Total": 450,
+     "TxnRef": "R150"
+    },
+    {
+     "Region": "South",
+     "Total": 453,
+     "TxnRef": "R151"
+    },
+    {
+     "Region": "East",
+     "Total": 456,
+     "TxnRef": "R152"
+    },
+    {
+     "Region": "North",
+     "Total": 459,
+     "TxnRef": "R153"
+    },
+    {
+     "Region": "South",
+     "Total": 462,
+     "TxnRef": "R154"
+    },
+    {
+     "Region": "East",
+     "Total": 465,
+     "TxnRef": "R155"
+    },
+    {
+     "Region": "North",
+     "Total": 468,
+     "TxnRef": "R156"
+    },
+    {
+     "Region": "South",
+     "Total": 471,
+     "TxnRef": "R157"
+    },
+    {
+     "Region": "East",
+     "Total": 474,
+     "TxnRef": "R158"
+    },
+    {
+     "Region": "North",
+     "Total": 477,
+     "TxnRef": "R159"
+    },
+    {
+     "Region": "South",
+     "Total": 480,
+     "TxnRef": "R160"
+    },
+    {
+     "Region": "East",
+     "Total": 483,
+     "TxnRef": "R161"
+    },
+    {
+     "Region": "North",
+     "Total": 486,
+     "TxnRef": "R162"
+    },
+    {
+     "Region": "South",
+     "Total": 489,
+     "TxnRef": "R163"
+    },
+    {
+     "Region": "East",
+     "Total": 492,
+     "TxnRef": "R164"
+    },
+    {
+     "Region": "North",
+     "Total": 495,
+     "TxnRef": "R165"
+    },
+    {
+     "Region": "South",
+     "Total": 498,
+     "TxnRef": "R166"
+    },
+    {
+     "Region": "East",
+     "Total": 501,
+     "TxnRef": "R167"
+    },
+    {
+     "Region": "North",
+     "Total": 504,
+     "TxnRef": "R168"
+    },
+    {
+     "Region": "South",
+     "Total": 507,
+     "TxnRef": "R169"
+    },
+    {
+     "Region": "East",
+     "Total": 510,
+     "TxnRef": "R170"
+    },
+    {
+     "Region": "North",
+     "Total": 513,
+     "TxnRef": "R171"
+    },
+    {
+     "Region": "South",
+     "Total": 516,
+     "TxnRef": "R172"
+    },
+    {
+     "Region": "East",
+     "Total": 519,
+     "TxnRef": "R173"
+    },
+    {
+     "Region": "North",
+     "Total": 522,
+     "TxnRef": "R174"
+    },
+    {
+     "Region": "South",
+     "Total": 525,
+     "TxnRef": "R175"
+    },
+    {
+     "Region": "East",
+     "Total": 528,
+     "TxnRef": "R176"
+    },
+    {
+     "Region": "North",
+     "Total": 531,
+     "TxnRef": "R177"
+    },
+    {
+     "Region": "South",
+     "Total": 534,
+     "TxnRef": "R178"
+    },
+    {
+     "Region": "East",
+     "Total": 537,
+     "TxnRef": "R179"
+    },
+    {
+     "Region": "North",
+     "Total": 540,
+     "TxnRef": "R180"
+    },
+    {
+     "Region": "South",
+     "Total": 543,
+     "TxnRef": "R181"
+    },
+    {
+     "Region": "East",
+     "Total": 546,
+     "TxnRef": "R182"
+    },
+    {
+     "Region": "North",
+     "Total": 549,
+     "TxnRef": "R183"
+    },
+    {
+     "Region": "South",
+     "Total": 552,
+     "TxnRef": "R184"
+    },
+    {
+     "Region": "East",
+     "Total": 555,
+     "TxnRef": "R185"
+    },
+    {
+     "Region": "North",
+     "Total": 558,
+     "TxnRef": "R186"
+    },
+    {
+     "Region": "South",
+     "Total": 561,
+     "TxnRef": "R187"
+    },
+    {
+     "Region": "East",
+     "Total": 564,
+     "TxnRef": "R188"
+    },
+    {
+     "Region": "North",
+     "Total": 567,
+     "TxnRef": "R189"
+    },
+    {
+     "Region": "South",
+     "Total": 570,
+     "TxnRef": "R190"
+    },
+    {
+     "Region": "East",
+     "Total": 573,
+     "TxnRef": "R191"
+    },
+    {
+     "Region": "North",
+     "Total": 576,
+     "TxnRef": "R192"
+    },
+    {
+     "Region": "South",
+     "Total": 579,
+     "TxnRef": "R193"
+    },
+    {
+     "Region": "East",
+     "Total": 582,
+     "TxnRef": "R194"
+    },
+    {
+     "Region": "North",
+     "Total": 585,
+     "TxnRef": "R195"
+    },
+    {
+     "Region": "South",
+     "Total": 588,
+     "TxnRef": "R196"
+    },
+    {
+     "Region": "East",
+     "Total": 591,
+     "TxnRef": "R197"
+    },
+    {
+     "Region": "North",
+     "Total": 594,
+     "TxnRef": "R198"
+    },
+    {
+     "Region": "South",
+     "Total": 597,
+     "TxnRef": "R199"
+    },
+    {
+     "Region": "East",
+     "Total": 600,
+     "TxnRef": "R200"
+    },
+    {
+     "Region": "North",
+     "Total": 603,
+     "TxnRef": "R201"
+    },
+    {
+     "Region": "South",
+     "Total": 606,
+     "TxnRef": "R202"
+    },
+    {
+     "Region": "East",
+     "Total": 609,
+     "TxnRef": "R203"
+    },
+    {
+     "Region": "North",
+     "Total": 612,
+     "TxnRef": "R204"
+    },
+    {
+     "Region": "South",
+     "Total": 615,
+     "TxnRef": "R205"
+    },
+    {
+     "Region": "East",
+     "Total": 618,
+     "TxnRef": "R206"
+    },
+    {
+     "Region": "North",
+     "Total": 621,
+     "TxnRef": "R207"
+    },
+    {
+     "Region": "South",
+     "Total": 624,
+     "TxnRef": "R208"
+    },
+    {
+     "Region": "East",
+     "Total": 627,
+     "TxnRef": "R209"
+    },
+    {
+     "Region": "North",
+     "Total": 630,
+     "TxnRef": "R210"
+    },
+    {
+     "Region": "South",
+     "Total": 633,
+     "TxnRef": "R211"
+    },
+    {
+     "Region": "East",
+     "Total": 636,
+     "TxnRef": "R212"
+    },
+    {
+     "Region": "North",
+     "Total": 639,
+     "TxnRef": "R213"
+    },
+    {
+     "Region": "South",
+     "Total": 642,
+     "TxnRef": "R214"
+    },
+    {
+     "Region": "East",
+     "Total": 645,
+     "TxnRef": "R215"
+    },
+    {
+     "Region": "North",
+     "Total": 648,
+     "TxnRef": "R216"
+    },
+    {
+     "Region": "South",
+     "Total": 651,
+     "TxnRef": "R217"
+    },
+    {
+     "Region": "East",
+     "Total": 654,
+     "TxnRef": "R218"
+    },
+    {
+     "Region": "North",
+     "Total": 657,
+     "TxnRef": "R219"
+    },
+    {
+     "Region": "South",
+     "Total": 660,
+     "TxnRef": "R220"
+    },
+    {
+     "Region": "East",
+     "Total": 663,
+     "TxnRef": "R221"
+    },
+    {
+     "Region": "North",
+     "Total": 666,
+     "TxnRef": "R222"
+    },
+    {
+     "Region": "South",
+     "Total": 669,
+     "TxnRef": "R223"
+    },
+    {
+     "Region": "East",
+     "Total": 672,
+     "TxnRef": "R224"
+    },
+    {
+     "Region": "North",
+     "Total": 675,
+     "TxnRef": "R225"
+    },
+    {
+     "Region": "South",
+     "Total": 678,
+     "TxnRef": "R226"
+    },
+    {
+     "Region": "East",
+     "Total": 681,
+     "TxnRef": "R227"
+    },
+    {
+     "Region": "North",
+     "Total": 684,
+     "TxnRef": "R228"
+    },
+    {
+     "Region": "South",
+     "Total": 687,
+     "TxnRef": "R229"
+    }
+   ],
+   "explanation": "<p>ok</p>",
+   "expected_stats": {
+    "question": "Totals by region",
+    "sql": "SELECT TOP 5000 Region, Total FROM T",
+    "title": "Totals",
+    "fileBase": "Totals_202612130530",
+    "rowCount": 230,
+    "truncated": false,
+    "columns": [
+     "Region",
+     "Total",
+     "TxnRef"
+    ],
+    "colStats": [
+     {
+      "column": "Region",
+      "type": "text",
+      "nonEmpty": 230,
+      "nulls": 0,
+      "distinct": 3,
+      "top": [
+       {
+        "value": "North",
+        "count": 77
+       },
+       {
+        "value": "South",
+        "count": 77
+       },
+       {
+        "value": "East",
+        "count": 76
+       }
+      ]
+     },
+     {
+      "column": "Total",
+      "type": "numeric",
+      "nonEmpty": 230,
+      "nulls": 0,
+      "sum": 79005,
+      "avg": 343.5,
+      "min": 0,
+      "max": 687
+     },
+     {
+      "column": "TxnRef",
+      "type": "text",
+      "nonEmpty": 230,
+      "nulls": 0,
+      "distinct": 230
+     }
+    ],
+    "sample": [
+     {
+      "Region": "North",
+      "Total": 0,
+      "TxnRef": "R0"
+     },
+     {
+      "Region": "South",
+      "Total": 3,
+      "TxnRef": "R1"
+     },
+     {
+      "Region": "East",
+      "Total": 6,
+      "TxnRef": "R2"
+     },
+     {
+      "Region": "North",
+      "Total": 9,
+      "TxnRef": "R3"
+     },
+     {
+      "Region": "South",
+      "Total": 12,
+      "TxnRef": "R4"
+     },
+     {
+      "Region": "East",
+      "Total": 15,
+      "TxnRef": "R5"
+     },
+     {
+      "Region": "North",
+      "Total": 18,
+      "TxnRef": "R6"
+     },
+     {
+      "Region": "South",
+      "Total": 21,
+      "TxnRef": "R7"
+     },
+     {
+      "Region": "East",
+      "Total": 24,
+      "TxnRef": "R8"
+     },
+     {
+      "Region": "North",
+      "Total": 27,
+      "TxnRef": "R9"
+     },
+     {
+      "Region": "South",
+      "Total": 30,
+      "TxnRef": "R10"
+     },
+     {
+      "Region": "East",
+      "Total": 33,
+      "TxnRef": "R11"
+     },
+     {
+      "Region": "North",
+      "Total": 36,
+      "TxnRef": "R12"
+     },
+     {
+      "Region": "South",
+      "Total": 39,
+      "TxnRef": "R13"
+     },
+     {
+      "Region": "East",
+      "Total": 42,
+      "TxnRef": "R14"
+     }
+    ],
+    "tableRows": [
+     {
+      "Region": "North",
+      "Total": 0,
+      "TxnRef": "R0"
+     },
+     {
+      "Region": "South",
+      "Total": 3,
+      "TxnRef": "R1"
+     },
+     {
+      "Region": "East",
+      "Total": 6,
+      "TxnRef": "R2"
+     },
+     {
+      "Region": "North",
+      "Total": 9,
+      "TxnRef": "R3"
+     },
+     {
+      "Region": "South",
+      "Total": 12,
+      "TxnRef": "R4"
+     },
+     {
+      "Region": "East",
+      "Total": 15,
+      "TxnRef": "R5"
+     },
+     {
+      "Region": "North",
+      "Total": 18,
+      "TxnRef": "R6"
+     },
+     {
+      "Region": "South",
+      "Total": 21,
+      "TxnRef": "R7"
+     },
+     {
+      "Region": "East",
+      "Total": 24,
+      "TxnRef": "R8"
+     },
+     {
+      "Region": "North",
+      "Total": 27,
+      "TxnRef": "R9"
+     },
+     {
+      "Region": "South",
+      "Total": 30,
+      "TxnRef": "R10"
+     },
+     {
+      "Region": "East",
+      "Total": 33,
+      "TxnRef": "R11"
+     },
+     {
+      "Region": "North",
+      "Total": 36,
+      "TxnRef": "R12"
+     },
+     {
+      "Region": "South",
+      "Total": 39,
+      "TxnRef": "R13"
+     },
+     {
+      "Region": "East",
+      "Total": 42,
+      "TxnRef": "R14"
+     },
+     {
+      "Region": "North",
+      "Total": 45,
+      "TxnRef": "R15"
+     },
+     {
+      "Region": "South",
+      "Total": 48,
+      "TxnRef": "R16"
+     },
+     {
+      "Region": "East",
+      "Total": 51,
+      "TxnRef": "R17"
+     },
+     {
+      "Region": "North",
+      "Total": 54,
+      "TxnRef": "R18"
+     },
+     {
+      "Region": "South",
+      "Total": 57,
+      "TxnRef": "R19"
+     },
+     {
+      "Region": "East",
+      "Total": 60,
+      "TxnRef": "R20"
+     },
+     {
+      "Region": "North",
+      "Total": 63,
+      "TxnRef": "R21"
+     },
+     {
+      "Region": "South",
+      "Total": 66,
+      "TxnRef": "R22"
+     },
+     {
+      "Region": "East",
+      "Total": 69,
+      "TxnRef": "R23"
+     },
+     {
+      "Region": "North",
+      "Total": 72,
+      "TxnRef": "R24"
+     },
+     {
+      "Region": "South",
+      "Total": 75,
+      "TxnRef": "R25"
+     },
+     {
+      "Region": "East",
+      "Total": 78,
+      "TxnRef": "R26"
+     },
+     {
+      "Region": "North",
+      "Total": 81,
+      "TxnRef": "R27"
+     },
+     {
+      "Region": "South",
+      "Total": 84,
+      "TxnRef": "R28"
+     },
+     {
+      "Region": "East",
+      "Total": 87,
+      "TxnRef": "R29"
+     },
+     {
+      "Region": "North",
+      "Total": 90,
+      "TxnRef": "R30"
+     },
+     {
+      "Region": "South",
+      "Total": 93,
+      "TxnRef": "R31"
+     },
+     {
+      "Region": "East",
+      "Total": 96,
+      "TxnRef": "R32"
+     },
+     {
+      "Region": "North",
+      "Total": 99,
+      "TxnRef": "R33"
+     },
+     {
+      "Region": "South",
+      "Total": 102,
+      "TxnRef": "R34"
+     },
+     {
+      "Region": "East",
+      "Total": 105,
+      "TxnRef": "R35"
+     },
+     {
+      "Region": "North",
+      "Total": 108,
+      "TxnRef": "R36"
+     },
+     {
+      "Region": "South",
+      "Total": 111,
+      "TxnRef": "R37"
+     },
+     {
+      "Region": "East",
+      "Total": 114,
+      "TxnRef": "R38"
+     },
+     {
+      "Region": "North",
+      "Total": 117,
+      "TxnRef": "R39"
+     },
+     {
+      "Region": "South",
+      "Total": 120,
+      "TxnRef": "R40"
+     },
+     {
+      "Region": "East",
+      "Total": 123,
+      "TxnRef": "R41"
+     },
+     {
+      "Region": "North",
+      "Total": 126,
+      "TxnRef": "R42"
+     },
+     {
+      "Region": "South",
+      "Total": 129,
+      "TxnRef": "R43"
+     },
+     {
+      "Region": "East",
+      "Total": 132,
+      "TxnRef": "R44"
+     },
+     {
+      "Region": "North",
+      "Total": 135,
+      "TxnRef": "R45"
+     },
+     {
+      "Region": "South",
+      "Total": 138,
+      "TxnRef": "R46"
+     },
+     {
+      "Region": "East",
+      "Total": 141,
+      "TxnRef": "R47"
+     },
+     {
+      "Region": "North",
+      "Total": 144,
+      "TxnRef": "R48"
+     },
+     {
+      "Region": "South",
+      "Total": 147,
+      "TxnRef": "R49"
+     },
+     {
+      "Region": "East",
+      "Total": 150,
+      "TxnRef": "R50"
+     },
+     {
+      "Region": "North",
+      "Total": 153,
+      "TxnRef": "R51"
+     },
+     {
+      "Region": "South",
+      "Total": 156,
+      "TxnRef": "R52"
+     },
+     {
+      "Region": "East",
+      "Total": 159,
+      "TxnRef": "R53"
+     },
+     {
+      "Region": "North",
+      "Total": 162,
+      "TxnRef": "R54"
+     },
+     {
+      "Region": "South",
+      "Total": 165,
+      "TxnRef": "R55"
+     },
+     {
+      "Region": "East",
+      "Total": 168,
+      "TxnRef": "R56"
+     },
+     {
+      "Region": "North",
+      "Total": 171,
+      "TxnRef": "R57"
+     },
+     {
+      "Region": "South",
+      "Total": 174,
+      "TxnRef": "R58"
+     },
+     {
+      "Region": "East",
+      "Total": 177,
+      "TxnRef": "R59"
+     },
+     {
+      "Region": "North",
+      "Total": 180,
+      "TxnRef": "R60"
+     },
+     {
+      "Region": "South",
+      "Total": 183,
+      "TxnRef": "R61"
+     },
+     {
+      "Region": "East",
+      "Total": 186,
+      "TxnRef": "R62"
+     },
+     {
+      "Region": "North",
+      "Total": 189,
+      "TxnRef": "R63"
+     },
+     {
+      "Region": "South",
+      "Total": 192,
+      "TxnRef": "R64"
+     },
+     {
+      "Region": "East",
+      "Total": 195,
+      "TxnRef": "R65"
+     },
+     {
+      "Region": "North",
+      "Total": 198,
+      "TxnRef": "R66"
+     },
+     {
+      "Region": "South",
+      "Total": 201,
+      "TxnRef": "R67"
+     },
+     {
+      "Region": "East",
+      "Total": 204,
+      "TxnRef": "R68"
+     },
+     {
+      "Region": "North",
+      "Total": 207,
+      "TxnRef": "R69"
+     },
+     {
+      "Region": "South",
+      "Total": 210,
+      "TxnRef": "R70"
+     },
+     {
+      "Region": "East",
+      "Total": 213,
+      "TxnRef": "R71"
+     },
+     {
+      "Region": "North",
+      "Total": 216,
+      "TxnRef": "R72"
+     },
+     {
+      "Region": "South",
+      "Total": 219,
+      "TxnRef": "R73"
+     },
+     {
+      "Region": "East",
+      "Total": 222,
+      "TxnRef": "R74"
+     },
+     {
+      "Region": "North",
+      "Total": 225,
+      "TxnRef": "R75"
+     },
+     {
+      "Region": "South",
+      "Total": 228,
+      "TxnRef": "R76"
+     },
+     {
+      "Region": "East",
+      "Total": 231,
+      "TxnRef": "R77"
+     },
+     {
+      "Region": "North",
+      "Total": 234,
+      "TxnRef": "R78"
+     },
+     {
+      "Region": "South",
+      "Total": 237,
+      "TxnRef": "R79"
+     },
+     {
+      "Region": "East",
+      "Total": 240,
+      "TxnRef": "R80"
+     },
+     {
+      "Region": "North",
+      "Total": 243,
+      "TxnRef": "R81"
+     },
+     {
+      "Region": "South",
+      "Total": 246,
+      "TxnRef": "R82"
+     },
+     {
+      "Region": "East",
+      "Total": 249,
+      "TxnRef": "R83"
+     },
+     {
+      "Region": "North",
+      "Total": 252,
+      "TxnRef": "R84"
+     },
+     {
+      "Region": "South",
+      "Total": 255,
+      "TxnRef": "R85"
+     },
+     {
+      "Region": "East",
+      "Total": 258,
+      "TxnRef": "R86"
+     },
+     {
+      "Region": "North",
+      "Total": 261,
+      "TxnRef": "R87"
+     },
+     {
+      "Region": "South",
+      "Total": 264,
+      "TxnRef": "R88"
+     },
+     {
+      "Region": "East",
+      "Total": 267,
+      "TxnRef": "R89"
+     },
+     {
+      "Region": "North",
+      "Total": 270,
+      "TxnRef": "R90"
+     },
+     {
+      "Region": "South",
+      "Total": 273,
+      "TxnRef": "R91"
+     },
+     {
+      "Region": "East",
+      "Total": 276,
+      "TxnRef": "R92"
+     },
+     {
+      "Region": "North",
+      "Total": 279,
+      "TxnRef": "R93"
+     },
+     {
+      "Region": "South",
+      "Total": 282,
+      "TxnRef": "R94"
+     },
+     {
+      "Region": "East",
+      "Total": 285,
+      "TxnRef": "R95"
+     },
+     {
+      "Region": "North",
+      "Total": 288,
+      "TxnRef": "R96"
+     },
+     {
+      "Region": "South",
+      "Total": 291,
+      "TxnRef": "R97"
+     },
+     {
+      "Region": "East",
+      "Total": 294,
+      "TxnRef": "R98"
+     },
+     {
+      "Region": "North",
+      "Total": 297,
+      "TxnRef": "R99"
+     },
+     {
+      "Region": "South",
+      "Total": 300,
+      "TxnRef": "R100"
+     },
+     {
+      "Region": "East",
+      "Total": 303,
+      "TxnRef": "R101"
+     },
+     {
+      "Region": "North",
+      "Total": 306,
+      "TxnRef": "R102"
+     },
+     {
+      "Region": "South",
+      "Total": 309,
+      "TxnRef": "R103"
+     },
+     {
+      "Region": "East",
+      "Total": 312,
+      "TxnRef": "R104"
+     },
+     {
+      "Region": "North",
+      "Total": 315,
+      "TxnRef": "R105"
+     },
+     {
+      "Region": "South",
+      "Total": 318,
+      "TxnRef": "R106"
+     },
+     {
+      "Region": "East",
+      "Total": 321,
+      "TxnRef": "R107"
+     },
+     {
+      "Region": "North",
+      "Total": 324,
+      "TxnRef": "R108"
+     },
+     {
+      "Region": "South",
+      "Total": 327,
+      "TxnRef": "R109"
+     },
+     {
+      "Region": "East",
+      "Total": 330,
+      "TxnRef": "R110"
+     },
+     {
+      "Region": "North",
+      "Total": 333,
+      "TxnRef": "R111"
+     },
+     {
+      "Region": "South",
+      "Total": 336,
+      "TxnRef": "R112"
+     },
+     {
+      "Region": "East",
+      "Total": 339,
+      "TxnRef": "R113"
+     },
+     {
+      "Region": "North",
+      "Total": 342,
+      "TxnRef": "R114"
+     },
+     {
+      "Region": "South",
+      "Total": 345,
+      "TxnRef": "R115"
+     },
+     {
+      "Region": "East",
+      "Total": 348,
+      "TxnRef": "R116"
+     },
+     {
+      "Region": "North",
+      "Total": 351,
+      "TxnRef": "R117"
+     },
+     {
+      "Region": "South",
+      "Total": 354,
+      "TxnRef": "R118"
+     },
+     {
+      "Region": "East",
+      "Total": 357,
+      "TxnRef": "R119"
+     },
+     {
+      "Region": "North",
+      "Total": 360,
+      "TxnRef": "R120"
+     },
+     {
+      "Region": "South",
+      "Total": 363,
+      "TxnRef": "R121"
+     },
+     {
+      "Region": "East",
+      "Total": 366,
+      "TxnRef": "R122"
+     },
+     {
+      "Region": "North",
+      "Total": 369,
+      "TxnRef": "R123"
+     },
+     {
+      "Region": "South",
+      "Total": 372,
+      "TxnRef": "R124"
+     },
+     {
+      "Region": "East",
+      "Total": 375,
+      "TxnRef": "R125"
+     },
+     {
+      "Region": "North",
+      "Total": 378,
+      "TxnRef": "R126"
+     },
+     {
+      "Region": "South",
+      "Total": 381,
+      "TxnRef": "R127"
+     },
+     {
+      "Region": "East",
+      "Total": 384,
+      "TxnRef": "R128"
+     },
+     {
+      "Region": "North",
+      "Total": 387,
+      "TxnRef": "R129"
+     },
+     {
+      "Region": "South",
+      "Total": 390,
+      "TxnRef": "R130"
+     },
+     {
+      "Region": "East",
+      "Total": 393,
+      "TxnRef": "R131"
+     },
+     {
+      "Region": "North",
+      "Total": 396,
+      "TxnRef": "R132"
+     },
+     {
+      "Region": "South",
+      "Total": 399,
+      "TxnRef": "R133"
+     },
+     {
+      "Region": "East",
+      "Total": 402,
+      "TxnRef": "R134"
+     },
+     {
+      "Region": "North",
+      "Total": 405,
+      "TxnRef": "R135"
+     },
+     {
+      "Region": "South",
+      "Total": 408,
+      "TxnRef": "R136"
+     },
+     {
+      "Region": "East",
+      "Total": 411,
+      "TxnRef": "R137"
+     },
+     {
+      "Region": "North",
+      "Total": 414,
+      "TxnRef": "R138"
+     },
+     {
+      "Region": "South",
+      "Total": 417,
+      "TxnRef": "R139"
+     },
+     {
+      "Region": "East",
+      "Total": 420,
+      "TxnRef": "R140"
+     },
+     {
+      "Region": "North",
+      "Total": 423,
+      "TxnRef": "R141"
+     },
+     {
+      "Region": "South",
+      "Total": 426,
+      "TxnRef": "R142"
+     },
+     {
+      "Region": "East",
+      "Total": 429,
+      "TxnRef": "R143"
+     },
+     {
+      "Region": "North",
+      "Total": 432,
+      "TxnRef": "R144"
+     },
+     {
+      "Region": "South",
+      "Total": 435,
+      "TxnRef": "R145"
+     },
+     {
+      "Region": "East",
+      "Total": 438,
+      "TxnRef": "R146"
+     },
+     {
+      "Region": "North",
+      "Total": 441,
+      "TxnRef": "R147"
+     },
+     {
+      "Region": "South",
+      "Total": 444,
+      "TxnRef": "R148"
+     },
+     {
+      "Region": "East",
+      "Total": 447,
+      "TxnRef": "R149"
+     },
+     {
+      "Region": "North",
+      "Total": 450,
+      "TxnRef": "R150"
+     },
+     {
+      "Region": "South",
+      "Total": 453,
+      "TxnRef": "R151"
+     },
+     {
+      "Region": "East",
+      "Total": 456,
+      "TxnRef": "R152"
+     },
+     {
+      "Region": "North",
+      "Total": 459,
+      "TxnRef": "R153"
+     },
+     {
+      "Region": "South",
+      "Total": 462,
+      "TxnRef": "R154"
+     },
+     {
+      "Region": "East",
+      "Total": 465,
+      "TxnRef": "R155"
+     },
+     {
+      "Region": "North",
+      "Total": 468,
+      "TxnRef": "R156"
+     },
+     {
+      "Region": "South",
+      "Total": 471,
+      "TxnRef": "R157"
+     },
+     {
+      "Region": "East",
+      "Total": 474,
+      "TxnRef": "R158"
+     },
+     {
+      "Region": "North",
+      "Total": 477,
+      "TxnRef": "R159"
+     },
+     {
+      "Region": "South",
+      "Total": 480,
+      "TxnRef": "R160"
+     },
+     {
+      "Region": "East",
+      "Total": 483,
+      "TxnRef": "R161"
+     },
+     {
+      "Region": "North",
+      "Total": 486,
+      "TxnRef": "R162"
+     },
+     {
+      "Region": "South",
+      "Total": 489,
+      "TxnRef": "R163"
+     },
+     {
+      "Region": "East",
+      "Total": 492,
+      "TxnRef": "R164"
+     },
+     {
+      "Region": "North",
+      "Total": 495,
+      "TxnRef": "R165"
+     },
+     {
+      "Region": "South",
+      "Total": 498,
+      "TxnRef": "R166"
+     },
+     {
+      "Region": "East",
+      "Total": 501,
+      "TxnRef": "R167"
+     },
+     {
+      "Region": "North",
+      "Total": 504,
+      "TxnRef": "R168"
+     },
+     {
+      "Region": "South",
+      "Total": 507,
+      "TxnRef": "R169"
+     },
+     {
+      "Region": "East",
+      "Total": 510,
+      "TxnRef": "R170"
+     },
+     {
+      "Region": "North",
+      "Total": 513,
+      "TxnRef": "R171"
+     },
+     {
+      "Region": "South",
+      "Total": 516,
+      "TxnRef": "R172"
+     },
+     {
+      "Region": "East",
+      "Total": 519,
+      "TxnRef": "R173"
+     },
+     {
+      "Region": "North",
+      "Total": 522,
+      "TxnRef": "R174"
+     },
+     {
+      "Region": "South",
+      "Total": 525,
+      "TxnRef": "R175"
+     },
+     {
+      "Region": "East",
+      "Total": 528,
+      "TxnRef": "R176"
+     },
+     {
+      "Region": "North",
+      "Total": 531,
+      "TxnRef": "R177"
+     },
+     {
+      "Region": "South",
+      "Total": 534,
+      "TxnRef": "R178"
+     },
+     {
+      "Region": "East",
+      "Total": 537,
+      "TxnRef": "R179"
+     },
+     {
+      "Region": "North",
+      "Total": 540,
+      "TxnRef": "R180"
+     },
+     {
+      "Region": "South",
+      "Total": 543,
+      "TxnRef": "R181"
+     },
+     {
+      "Region": "East",
+      "Total": 546,
+      "TxnRef": "R182"
+     },
+     {
+      "Region": "North",
+      "Total": 549,
+      "TxnRef": "R183"
+     },
+     {
+      "Region": "South",
+      "Total": 552,
+      "TxnRef": "R184"
+     },
+     {
+      "Region": "East",
+      "Total": 555,
+      "TxnRef": "R185"
+     },
+     {
+      "Region": "North",
+      "Total": 558,
+      "TxnRef": "R186"
+     },
+     {
+      "Region": "South",
+      "Total": 561,
+      "TxnRef": "R187"
+     },
+     {
+      "Region": "East",
+      "Total": 564,
+      "TxnRef": "R188"
+     },
+     {
+      "Region": "North",
+      "Total": 567,
+      "TxnRef": "R189"
+     },
+     {
+      "Region": "South",
+      "Total": 570,
+      "TxnRef": "R190"
+     },
+     {
+      "Region": "East",
+      "Total": 573,
+      "TxnRef": "R191"
+     },
+     {
+      "Region": "North",
+      "Total": 576,
+      "TxnRef": "R192"
+     },
+     {
+      "Region": "South",
+      "Total": 579,
+      "TxnRef": "R193"
+     },
+     {
+      "Region": "East",
+      "Total": 582,
+      "TxnRef": "R194"
+     },
+     {
+      "Region": "North",
+      "Total": 585,
+      "TxnRef": "R195"
+     },
+     {
+      "Region": "South",
+      "Total": 588,
+      "TxnRef": "R196"
+     },
+     {
+      "Region": "East",
+      "Total": 591,
+      "TxnRef": "R197"
+     },
+     {
+      "Region": "North",
+      "Total": 594,
+      "TxnRef": "R198"
+     },
+     {
+      "Region": "South",
+      "Total": 597,
+      "TxnRef": "R199"
+     }
+    ]
+   },
+   "expected_html": "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Totals</title><style>\n@page{size:A4 landscape;margin:14mm}\nbody{font-family:Arial,Helvetica,sans-serif;color:#1f2933;font-size:11px}\nh1{font-size:20px;margin:0 0 4px;color:#0b3c5d}\nh2{font-size:14px;color:#0b3c5d;border-bottom:1px solid #d9e2ec;padding-bottom:3px;margin-top:18px}\n.meta{color:#52606d;font-size:10px;margin-bottom:10px}\n.req{background:#f0f4f8;padding:8px 10px;border-left:3px solid #0b3c5d;margin:8px 0}\ntable{border-collapse:collapse;width:100%;margin-top:6px}\nth,td{border:1px solid #d9e2ec;padding:4px 6px;text-align:left;vertical-align:top;word-break:break-word}\nth{background:#0b3c5d;color:#fff;font-weight:600}\ntr:nth-child(even) td{background:#f7f9fb}\nthead{display:table-header-group} tr{page-break-inside:avoid}\ncode{font-family:Consolas,monospace;font-size:9px;white-space:pre-wrap}\n</style></head><body>\n<h1>Totals</h1>\n<div class=\"meta\">iSEM.ai report · generated 2026-12-13 05:30 UTC · 230 row(s)</div>\n<div class=\"req\"><strong>Request:</strong> Totals by region</div>\n<p>ok</p>\n<h2>Column Overview</h2>\n<table><thead><tr><th>Column</th><th>Type</th><th>Non-empty</th><th>Empty</th><th>Profile</th></tr></thead><tbody><tr><td>Region</td><td>text</td><td>230</td><td>0</td><td>3 distinct · most common: North (77), South (77), East (76)</td></tr><tr><td>Total</td><td>numeric</td><td>230</td><td>0</td><td>sum 79,005 · avg 343.5 · min 0 · max 687</td></tr><tr><td>TxnRef</td><td>text</td><td>230</td><td>0</td><td>230 distinct</td></tr></tbody></table>\n<h2>Data (first 200 of 230 rows; ask for an Excel export for the full set)</h2>\n<table><thead><tr><th>Region</th><th>Total</th><th>TxnRef</th></tr></thead><tbody><tr><td>North</td><td>0</td><td>R0</td></tr><tr><td>South</td><td>3</td><td>R1</td></tr><tr><td>East</td><td>6</td><td>R2</td></tr><tr><td>North</td><td>9</td><td>R3</td></tr><tr><td>South</td><td>12</td><td>R4</td></tr><tr><td>East</td><td>15</td><td>R5</td></tr><tr><td>North</td><td>18</td><td>R6</td></tr><tr><td>South</td><td>21</td><td>R7</td></tr><tr><td>East</td><td>24</td><td>R8</td></tr><tr><td>North</td><td>27</td><td>R9</td></tr><tr><td>South</td><td>30</td><td>R10</td></tr><tr><td>East</td><td>33</td><td>R11</td></tr><tr><td>North</td><td>36</td><td>R12</td></tr><tr><td>South</td><td>39</td><td>R13</td></tr><tr><td>East</td><td>42</td><td>R14</td></tr><tr><td>North</td><td>45</td><td>R15</td></tr><tr><td>South</td><td>48</td><td>R16</td></tr><tr><td>East</td><td>51</td><td>R17</td></tr><tr><td>North</td><td>54</td><td>R18</td></tr><tr><td>South</td><td>57</td><td>R19</td></tr><tr><td>East</td><td>60</td><td>R20</td></tr><tr><td>North</td><td>63</td><td>R21</td></tr><tr><td>South</td><td>66</td><td>R22</td></tr><tr><td>East</td><td>69</td><td>R23</td></tr><tr><td>North</td><td>72</td><td>R24</td></tr><tr><td>South</td><td>75</td><td>R25</td></tr><tr><td>East</td><td>78</td><td>R26</td></tr><tr><td>North</td><td>81</td><td>R27</td></tr><tr><td>South</td><td>84</td><td>R28</td></tr><tr><td>East</td><td>87</td><td>R29</td></tr><tr><td>North</td><td>90</td><td>R30</td></tr><tr><td>South</td><td>93</td><td>R31</td></tr><tr><td>East</td><td>96</td><td>R32</td></tr><tr><td>North</td><td>99</td><td>R33</td></tr><tr><td>South</td><td>102</td><td>R34</td></tr><tr><td>East</td><td>105</td><td>R35</td></tr><tr><td>North</td><td>108</td><td>R36</td></tr><tr><td>South</td><td>111</td><td>R37</td></tr><tr><td>East</td><td>114</td><td>R38</td></tr><tr><td>North</td><td>117</td><td>R39</td></tr><tr><td>South</td><td>120</td><td>R40</td></tr><tr><td>East</td><td>123</td><td>R41</td></tr><tr><td>North</td><td>126</td><td>R42</td></tr><tr><td>South</td><td>129</td><td>R43</td></tr><tr><td>East</td><td>132</td><td>R44</td></tr><tr><td>North</td><td>135</td><td>R45</td></tr><tr><td>South</td><td>138</td><td>R46</td></tr><tr><td>East</td><td>141</td><td>R47</td></tr><tr><td>North</td><td>144</td><td>R48</td></tr><tr><td>South</td><td>147</td><td>R49</td></tr><tr><td>East</td><td>150</td><td>R50</td></tr><tr><td>North</td><td>153</td><td>R51</td></tr><tr><td>South</td><td>156</td><td>R52</td></tr><tr><td>East</td><td>159</td><td>R53</td></tr><tr><td>North</td><td>162</td><td>R54</td></tr><tr><td>South</td><td>165</td><td>R55</td></tr><tr><td>East</td><td>168</td><td>R56</td></tr><tr><td>North</td><td>171</td><td>R57</td></tr><tr><td>South</td><td>174</td><td>R58</td></tr><tr><td>East</td><td>177</td><td>R59</td></tr><tr><td>North</td><td>180</td><td>R60</td></tr><tr><td>South</td><td>183</td><td>R61</td></tr><tr><td>East</td><td>186</td><td>R62</td></tr><tr><td>North</td><td>189</td><td>R63</td></tr><tr><td>South</td><td>192</td><td>R64</td></tr><tr><td>East</td><td>195</td><td>R65</td></tr><tr><td>North</td><td>198</td><td>R66</td></tr><tr><td>South</td><td>201</td><td>R67</td></tr><tr><td>East</td><td>204</td><td>R68</td></tr><tr><td>North</td><td>207</td><td>R69</td></tr><tr><td>South</td><td>210</td><td>R70</td></tr><tr><td>East</td><td>213</td><td>R71</td></tr><tr><td>North</td><td>216</td><td>R72</td></tr><tr><td>South</td><td>219</td><td>R73</td></tr><tr><td>East</td><td>222</td><td>R74</td></tr><tr><td>North</td><td>225</td><td>R75</td></tr><tr><td>South</td><td>228</td><td>R76</td></tr><tr><td>East</td><td>231</td><td>R77</td></tr><tr><td>North</td><td>234</td><td>R78</td></tr><tr><td>South</td><td>237</td><td>R79</td></tr><tr><td>East</td><td>240</td><td>R80</td></tr><tr><td>North</td><td>243</td><td>R81</td></tr><tr><td>South</td><td>246</td><td>R82</td></tr><tr><td>East</td><td>249</td><td>R83</td></tr><tr><td>North</td><td>252</td><td>R84</td></tr><tr><td>South</td><td>255</td><td>R85</td></tr><tr><td>East</td><td>258</td><td>R86</td></tr><tr><td>North</td><td>261</td><td>R87</td></tr><tr><td>South</td><td>264</td><td>R88</td></tr><tr><td>East</td><td>267</td><td>R89</td></tr><tr><td>North</td><td>270</td><td>R90</td></tr><tr><td>South</td><td>273</td><td>R91</td></tr><tr><td>East</td><td>276</td><td>R92</td></tr><tr><td>North</td><td>279</td><td>R93</td></tr><tr><td>South</td><td>282</td><td>R94</td></tr><tr><td>East</td><td>285</td><td>R95</td></tr><tr><td>North</td><td>288</td><td>R96</td></tr><tr><td>South</td><td>291</td><td>R97</td></tr><tr><td>East</td><td>294</td><td>R98</td></tr><tr><td>North</td><td>297</td><td>R99</td></tr><tr><td>South</td><td>300</td><td>R100</td></tr><tr><td>East</td><td>303</td><td>R101</td></tr><tr><td>North</td><td>306</td><td>R102</td></tr><tr><td>South</td><td>309</td><td>R103</td></tr><tr><td>East</td><td>312</td><td>R104</td></tr><tr><td>North</td><td>315</td><td>R105</td></tr><tr><td>South</td><td>318</td><td>R106</td></tr><tr><td>East</td><td>321</td><td>R107</td></tr><tr><td>North</td><td>324</td><td>R108</td></tr><tr><td>South</td><td>327</td><td>R109</td></tr><tr><td>East</td><td>330</td><td>R110</td></tr><tr><td>North</td><td>333</td><td>R111</td></tr><tr><td>South</td><td>336</td><td>R112</td></tr><tr><td>East</td><td>339</td><td>R113</td></tr><tr><td>North</td><td>342</td><td>R114</td></tr><tr><td>South</td><td>345</td><td>R115</td></tr><tr><td>East</td><td>348</td><td>R116</td></tr><tr><td>North</td><td>351</td><td>R117</td></tr><tr><td>South</td><td>354</td><td>R118</td></tr><tr><td>East</td><td>357</td><td>R119</td></tr><tr><td>North</td><td>360</td><td>R120</td></tr><tr><td>South</td><td>363</td><td>R121</td></tr><tr><td>East</td><td>366</td><td>R122</td></tr><tr><td>North</td><td>369</td><td>R123</td></tr><tr><td>South</td><td>372</td><td>R124</td></tr><tr><td>East</td><td>375</td><td>R125</td></tr><tr><td>North</td><td>378</td><td>R126</td></tr><tr><td>South</td><td>381</td><td>R127</td></tr><tr><td>East</td><td>384</td><td>R128</td></tr><tr><td>North</td><td>387</td><td>R129</td></tr><tr><td>South</td><td>390</td><td>R130</td></tr><tr><td>East</td><td>393</td><td>R131</td></tr><tr><td>North</td><td>396</td><td>R132</td></tr><tr><td>South</td><td>399</td><td>R133</td></tr><tr><td>East</td><td>402</td><td>R134</td></tr><tr><td>North</td><td>405</td><td>R135</td></tr><tr><td>South</td><td>408</td><td>R136</td></tr><tr><td>East</td><td>411</td><td>R137</td></tr><tr><td>North</td><td>414</td><td>R138</td></tr><tr><td>South</td><td>417</td><td>R139</td></tr><tr><td>East</td><td>420</td><td>R140</td></tr><tr><td>North</td><td>423</td><td>R141</td></tr><tr><td>South</td><td>426</td><td>R142</td></tr><tr><td>East</td><td>429</td><td>R143</td></tr><tr><td>North</td><td>432</td><td>R144</td></tr><tr><td>South</td><td>435</td><td>R145</td></tr><tr><td>East</td><td>438</td><td>R146</td></tr><tr><td>North</td><td>441</td><td>R147</td></tr><tr><td>South</td><td>444</td><td>R148</td></tr><tr><td>East</td><td>447</td><td>R149</td></tr><tr><td>North</td><td>450</td><td>R150</td></tr><tr><td>South</td><td>453</td><td>R151</td></tr><tr><td>East</td><td>456</td><td>R152</td></tr><tr><td>North</td><td>459</td><td>R153</td></tr><tr><td>South</td><td>462</td><td>R154</td></tr><tr><td>East</td><td>465</td><td>R155</td></tr><tr><td>North</td><td>468</td><td>R156</td></tr><tr><td>South</td><td>471</td><td>R157</td></tr><tr><td>East</td><td>474</td><td>R158</td></tr><tr><td>North</td><td>477</td><td>R159</td></tr><tr><td>South</td><td>480</td><td>R160</td></tr><tr><td>East</td><td>483</td><td>R161</td></tr><tr><td>North</td><td>486</td><td>R162</td></tr><tr><td>South</td><td>489</td><td>R163</td></tr><tr><td>East</td><td>492</td><td>R164</td></tr><tr><td>North</td><td>495</td><td>R165</td></tr><tr><td>South</td><td>498</td><td>R166</td></tr><tr><td>East</td><td>501</td><td>R167</td></tr><tr><td>North</td><td>504</td><td>R168</td></tr><tr><td>South</td><td>507</td><td>R169</td></tr><tr><td>East</td><td>510</td><td>R170</td></tr><tr><td>North</td><td>513</td><td>R171</td></tr><tr><td>South</td><td>516</td><td>R172</td></tr><tr><td>East</td><td>519</td><td>R173</td></tr><tr><td>North</td><td>522</td><td>R174</td></tr><tr><td>South</td><td>525</td><td>R175</td></tr><tr><td>East</td><td>528</td><td>R176</td></tr><tr><td>North</td><td>531</td><td>R177</td></tr><tr><td>South</td><td>534</td><td>R178</td></tr><tr><td>East</td><td>537</td><td>R179</td></tr><tr><td>North</td><td>540</td><td>R180</td></tr><tr><td>South</td><td>543</td><td>R181</td></tr><tr><td>East</td><td>546</td><td>R182</td></tr><tr><td>North</td><td>549</td><td>R183</td></tr><tr><td>South</td><td>552</td><td>R184</td></tr><tr><td>East</td><td>555</td><td>R185</td></tr><tr><td>North</td><td>558</td><td>R186</td></tr><tr><td>South</td><td>561</td><td>R187</td></tr><tr><td>East</td><td>564</td><td>R188</td></tr><tr><td>North</td><td>567</td><td>R189</td></tr><tr><td>South</td><td>570</td><td>R190</td></tr><tr><td>East</td><td>573</td><td>R191</td></tr><tr><td>North</td><td>576</td><td>R192</td></tr><tr><td>South</td><td>579</td><td>R193</td></tr><tr><td>East</td><td>582</td><td>R194</td></tr><tr><td>North</td><td>585</td><td>R195</td></tr><tr><td>South</td><td>588</td><td>R196</td></tr><tr><td>East</td><td>591</td><td>R197</td></tr><tr><td>North</td><td>594</td><td>R198</td></tr><tr><td>South</td><td>597</td><td>R199</td></tr></tbody></table>\n<h2>Query</h2><code>SELECT TOP 5000 Region, Total FROM T</code>\n</body></html>",
+   "expected_prompt": "You are writing the explanation section of a PDF data report for the iSEM.ai fraud detection and AML screening system.\n\nUser request: Totals by region\n\nSQL used: SELECT TOP 5000 Region, Total FROM T\n\nRows returned: 230\n\nColumn statistics (computed from ALL returned rows):\n[{\"column\":\"Region\",\"type\":\"text\",\"nonEmpty\":230,\"nulls\":0,\"distinct\":3,\"top\":[{\"value\":\"North\",\"count\":77},{\"value\":\"South\",\"count\":77},{\"value\":\"East\",\"count\":76}]},{\"column\":\"Total\",\"type\":\"numeric\",\"nonEmpty\":230,\"nulls\":0,\"sum\":79005,\"avg\":343.5,\"min\":0,\"max\":687},{\"column\":\"TxnRef\",\"type\":\"text\",\"nonEmpty\":230,\"nulls\":0,\"distinct\":230}]\n\nSample rows (first 15):\n[{\"Region\":\"North\",\"Total\":0,\"TxnRef\":\"R0\"},{\"Region\":\"South\",\"Total\":3,\"TxnRef\":\"R1\"},{\"Region\":\"East\",\"Total\":6,\"TxnRef\":\"R2\"},{\"Region\":\"North\",\"Total\":9,\"TxnRef\":\"R3\"},{\"Region\":\"South\",\"Total\":12,\"TxnRef\":\"R4\"},{\"Region\":\"East\",\"Total\":15,\"TxnRef\":\"R5\"},{\"Region\":\"North\",\"Total\":18,\"TxnRef\":\"R6\"},{\"Region\":\"South\",\"Total\":21,\"TxnRef\":\"R7\"},{\"Region\":\"East\",\"Total\":24,\"TxnRef\":\"R8\"},{\"Region\":\"North\",\"Total\":27,\"TxnRef\":\"R9\"},{\"Region\":\"South\",\"Total\":30,\"TxnRef\":\"R10\"},{\"Region\":\"East\",\"Total\":33,\"TxnRef\":\"R11\"},{\"Region\":\"North\",\"Total\":36,\"TxnRef\":\"R12\"},{\"Region\":\"South\",\"Total\":39,\"TxnRef\":\"R13\"},{\"Region\":\"East\",\"Total\":42,\"TxnRef\":\"R14\"}]\n\nWrite the explanation as an HTML fragment using only <h2>, <p>, <ul>, <li>, <strong>. Sections:\n<h2>Summary</h2> 2-4 sentences that directly answer the user's request.\n<h2>Key Findings</h2> 3-6 bullets with concrete numbers taken from the statistics above.\n<h2>Notes</h2> data caveats: row cap, empty values, what this data does not show.\nRules: use only numbers present above, never invent values. If 0 rows, say no matching records were found and suggest how to widen the request. No markdown, no code fences, no preamble."
+  }
+ ],
+ "schema": {
+  "rows": [
+   {
+    "table": "dbo._CUSTOMERS",
+    "table_name": "_CUSTOMERS",
+    "columns": "CIF_NO varchar NOT NULL, INFO_NAT varchar",
+    "relations": ""
+   },
+   {
+    "table": "dbo.AW_FDS",
+    "table_name": "AW_FDS",
+    "columns": "ENTITY_ID int NOT NULL, FDS_CODE varchar",
+    "relations": "ENTITY_ID -> AW_ENTITY.ENTITY_ID"
+   },
+   {
+    "table": "dbo.RF_CASE",
+    "table_name": "RF_CASE",
+    "columns": "CASE_ID int NOT NULL, CASE_STATUS varchar",
+    "relations": ""
+   }
+  ],
+  "expected": [
+   {
+    "pageContent": "Table: dbo._CUSTOMERS\nPurpose: Customer master data. One row per customer: CIF number, full name, status, branch, nationality, date of birth, gender.\nAnswers questions like: how many customers are there; find customer by name; customer details or profile; customer nationality, age, or date of birth\nJoins: Links to AW_* tables via ENTITY_ID.\nColumns: CIF_NO varchar NOT NULL, INFO_NAT varchar\nColumn meanings: INFO_NAT = nationality code; INFO_GEN = gender (1 = male); INFO_MARRY = marital status; CIF_STATUS = customer status (1 = active)",
+    "metadata": {
+     "table": "dbo._CUSTOMERS",
+     "table_name": "_CUSTOMERS",
+     "documented": true
+    }
+   },
+   {
+    "pageContent": "Table: dbo.AW_FDS\nPurpose: Watchlist FDS entries per entity.\nAnswers questions like: watchlist matches for a person; FDS codes for an entity\nJoins: Links to other AW_* tables via ENTITY_ID and SYS_ID.\nForeign keys: ENTITY_ID -> AW_ENTITY.ENTITY_ID\nColumns: ENTITY_ID int NOT NULL, FDS_CODE varchar",
+    "metadata": {
+     "table": "dbo.AW_FDS",
+     "table_name": "AW_FDS",
+     "documented": true
+    }
+   },
+   {
+    "pageContent": "Table: dbo.RF_CASE\nColumns: CASE_ID int NOT NULL, CASE_STATUS varchar",
+    "metadata": {
+     "table": "dbo.RF_CASE",
+     "table_name": "RF_CASE",
+     "documented": false
+    }
+   }
+  ]
+ }
+}
